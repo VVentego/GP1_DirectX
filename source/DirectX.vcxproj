@@ -62,11 +62,11 @@
       <AdditionalLibraryDirectories>../lib/SDL2-2.28.3/x64;../lib/SDL2_image-2.6.3/x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
     <PostBuildEvent>
-      <Command>xcopy "$(SolutionDir)lib\SDL2-2.28.3\x64\SDL2.dll" "$(OutDir)" /y /D
-xcopy "$(SolutionDir)lib\SDL2_image-2.6.3\x64\SDL2_image.dll" "$(OutDir)" /y /D
-xcopy "$(SolutionDir)lib\vld\x64\vld_x64.dll" "$(OutDir)" /y /D
-xcopy "$(SolutionDir)lib\vld\x64\dbghelp.dll" "$(OutDir)" /y /D
-xcopy "$(SolutionDir)lib\vld\x64\Microsoft.DTfW.DHL.manifest" "$(OutDir)" /y /D
+      <Command>xcopy "$(SolutionDir)..\lib\SDL2-2.28.3\x64\SDL2.dll" "$(OutDir)" /y /D
+xcopy "$(SolutionDir)..\lib\SDL2_image-2.6.3\x64\SDL2_image.dll" "$(OutDir)" /y /D
+xcopy "$(SolutionDir)..\lib\vld\x64\vld_x64.dll" "$(OutDir)" /y /D
+xcopy "$(SolutionDir)..\lib\vld\x64\dbghelp.dll" "$(OutDir)" /y /D
+xcopy "$(SolutionDir)..\lib\vld\x64\Microsoft.DTfW.DHL.manifest" "$(OutDir)" /y /D
 xcopy "$(ProjectDir)Resources\" "$(OutDir)Resources\" /y /D</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
@@ -89,20 +89,23 @@ xcopy "$(ProjectDir)Resources\" "$(OutDir)Resources\" /y /D</Command>
       <AdditionalLibraryDirectories>../lib/SDL2-2.28.3/x64;../lib/SDL2_image-2.6.3/x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
     <PostBuildEvent>
-      <Command>xcopy "$(SolutionDir)lib\SDL2-2.28.3\x64\SDL2.dll" "$(OutDir)" /y /D
-xcopy "$(SolutionDir)lib\SDL2_image-2.6.3\x64\SDL2_image.dll" "$(OutDir)" /y /D
-xcopy "$(SolutionDir)lib\vld\x64\vld_x64.dll" "$(OutDir)" /y /D
-xcopy "$(SolutionDir)lib\vld\x64\dbghelp.dll" "$(OutDir)" /y /D
-xcopy "$(SolutionDir)lib\vld\x64\Microsoft.DTfW.DHL.manifest" "$(OutDir)" /y /D
+      <Command>xcopy "$(SolutionDir)..\lib\SDL2-2.28.3\x64\SDL2.dll" "$(OutDir)" /y /D
+xcopy "$(SolutionDir)..\lib\SDL2_image-2.6.3\x64\SDL2_image.dll" "$(OutDir)" /y /D
+xcopy "$(SolutionDir)..\lib\vld\x64\vld_x64.dll" "$(OutDir)" /y /D
+xcopy "$(SolutionDir)..\lib\vld\x64\dbghelp.dll" "$(OutDir)" /y /D
+xcopy "$(SolutionDir)..\lib\vld\x64\Microsoft.DTfW.DHL.manifest" "$(OutDir)" /y /D
 xcopy "$(ProjectDir)Resources\" "$(OutDir)Resources\" /y /D</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="ColorRGB.h" />
+    <ClInclude Include="DataTypes.h" />
+    <ClInclude Include="Effect.h" />
     <ClInclude Include="MathHelpers.h" />
     <ClInclude Include="Matrix.h" />
     <ClInclude Include="pch.h" />
     <ClInclude Include="Renderer.h" />
+    <ClInclude Include="Texture.h" />
     <ClInclude Include="Timer.h" />
     <ClInclude Include="Math.h" />
     <ClInclude Include="Vector2.h" />
@@ -110,6 +113,7 @@ xcopy "$(ProjectDir)Resources\" "$(OutDir)Resources\" /y /D</Command>
     <ClInclude Include="Vector4.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Effect.cpp" />
     <ClCompile Include="Matrix.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Use</PrecompiledHeader>
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Release|x64'">pch.h</PrecompiledHeaderFile>
@@ -123,6 +127,7 @@ xcopy "$(ProjectDir)Resources\" "$(OutDir)Resources\" /y /D</Command>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Use</PrecompiledHeader>
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Release|x64'">pch.h</PrecompiledHeaderFile>
     </ClCompile>
+    <ClCompile Include="Texture.cpp" />
     <ClCompile Include="Timer.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Use</PrecompiledHeader>
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Release|x64'">pch.h</PrecompiledHeaderFile>
