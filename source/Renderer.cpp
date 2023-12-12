@@ -23,13 +23,6 @@ namespace dae {
 
 		m_pMesh = new Mesh(m_pDevice);
 
-		m_pMesh->vertices = {
-			{{ 0.f, .5f, .5f }, { 1.f, 0.f, 0.f} },
-			{{ .5f, -.5f, .5f }, { 0.f, 0.f, 1.f} },
-			{{ -.5f, -5.f, .5f }, { 0.f,1.f, 0.f} }
-		};
-
-		m_pMesh->indices = { 0, 1, 2 };
 	}
 
 	Renderer::~Renderer()

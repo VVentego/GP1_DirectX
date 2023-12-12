@@ -4,22 +4,16 @@ using namespace dae;
 
 Mesh::Mesh(ID3D11Device* pDevice)
 {
+	vertices = {
+		{{ .0f, .5f, .5f }, { 1.f, 0.f, 0.f} },
+		{{ .5f, -.5f, .5f }, { 0.f, 0.f, 1.f} },
+		{{ -.5f, -.5f, .5f }, { 0.f, 1.f, 0.f} }
+	};
+
+	indices = { 0, 1, 2 };
+
 	m_pEffect = new Effect(pDevice, L"resources/PosCol3D.fx");
 	m_pTechnique = m_pEffect->GetTechnique();
-
-	//Create Vertex Layout
-	static constexpr uint32_t numElements{ 2 };
-	D3D11_INPUT_ELEMENT_DESC vertexDesc[numElements]{};
-
-	vertexDesc[0].SemanticName = "POSITION";
-	vertexDesc[0].Format = DXGI_FORMAT_R32G32B32_FLOAT;
-	vertexDesc[0].AlignedByteOffset = 0;
-	vertexDesc[0].InputSlotClass = D3D11_INPUT_PER_VERTEX_DATA;
-
-	vertexDesc[1].SemanticName = "COLOR";
-	vertexDesc[1].Format = DXGI_FORMAT_R32G32B32_FLOAT;
-	vertexDesc[1].AlignedByteOffset = 12;
-	vertexDesc[1].InputSlotClass = D3D11_INPUT_PER_VERTEX_DATA;
 
 	//Create vertex buffer
 	D3D11_BUFFER_DESC bd = {};
@@ -33,19 +27,6 @@ Mesh::Mesh(ID3D11Device* pDevice)
 	initData.pSysMem = vertices.data();
 
 	HRESULT result = pDevice->CreateBuffer(&bd, &initData, &m_pVertexBuffer);
-	if (FAILED(result))
-		return;
-
-	D3DX11_PASS_DESC passDesc{};
-	m_pTechnique->GetPassByIndex(0)->GetDesc(&passDesc);
-
-	result = pDevice->CreateInputLayout(
-		vertexDesc,
-		numElements,
-		passDesc.pIAInputSignature,
-		passDesc.IAInputSignatureSize,
-		&m_pInputLayout);
-
 	if (FAILED(result))
 		return;
 
@@ -67,8 +48,6 @@ Mesh::~Mesh()
 	delete m_pEffect;
 	m_pEffect = nullptr;
 	m_pIndexBuffer->Release();
-	m_pInputLayout->Release();
-	m_pTechnique->Release();
 	m_pVertexBuffer->Release();
 }
 
@@ -128,7 +107,7 @@ void Mesh::Render(ID3D11DeviceContext* pDeviceContext)
 	pDeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
 	//2. Set Input Layout
-	pDeviceContext->IAGetInputLayout(&m_pInputLayout);
+	pDeviceContext->IASetInputLayout(m_pEffect->GetInputLayout());
 
 	//3. Set VertexBuffer
 	constexpr UINT stride = sizeof(Vertex);
