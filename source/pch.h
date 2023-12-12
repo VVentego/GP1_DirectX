@@ -23,3 +23,6 @@
 #include "Timer.h"
 #include "Math.h"
 #include "DataTypes.h"
+#include "Effect.h"
+#include "Texture.h"
+#include "Mesh.h"

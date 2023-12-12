@@ -38,6 +38,8 @@ namespace dae
 		ID3D11RenderTargetView* m_pRenderTargetView{ nullptr };
 		IDXGIFactory1* m_pDxgiFactory{ nullptr };
 
+		Mesh* m_pMesh{};
+
 		//DIRECTX
 		HRESULT InitializeDirectX();
 		//...

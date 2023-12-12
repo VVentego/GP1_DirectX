@@ -20,6 +20,16 @@ namespace dae {
 		{
 			std::cout << "DirectX initialization failed!\n";
 		}
+
+		m_pMesh = new Mesh(m_pDevice);
+
+		m_pMesh->vertices = {
+			{{ 0.f, .5f, .5f }, { 1.f, 0.f, 0.f} },
+			{{ .5f, -.5f, .5f }, { 0.f, 0.f, 1.f} },
+			{{ -.5f, -5.f, .5f }, { 0.f,1.f, 0.f} }
+		};
+
+		m_pMesh->indices = { 0, 1, 2 };
 	}
 
 	Renderer::~Renderer()
@@ -37,6 +47,9 @@ namespace dae {
 		}
 		if (m_pDevice) m_pDevice->Release();
 		if (m_pDxgiFactory) m_pDxgiFactory->Release();
+
+		delete m_pMesh;
+		m_pMesh = nullptr;
 	}
 
 	void Renderer::Update(const Timer* pTimer)
@@ -55,6 +68,7 @@ namespace dae {
 		m_pDeviceContext->ClearDepthStencilView(m_pDepthStencilView, D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1.f, 0);
 
 		// 2. SET PIPELINE + INVOKE DRAW CALLS (= RENDER)
+		m_pMesh->Render(m_pDeviceContext);
 
 		// 3. PRESENT BACKBUFFER (SWAP)
 		m_pSwapChain->Present(0, 0);

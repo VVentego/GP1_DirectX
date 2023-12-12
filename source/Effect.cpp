@@ -1,8 +1,8 @@
 #include "pch.h"
 #include "Effect.h"
 
-Effect::Effect(ID3DX11Effect* effect) : 
-	m_pEffect{ effect }
+Effect::Effect(ID3D11Device* pDevice, const std::wstring& assetFile) :
+	m_pEffect{ LoadEffect(pDevice, assetFile) }
 {
 	m_pTechnique = m_pEffect->GetTechniqueByName("DefaultTechnique");
 	if (!m_pTechnique->IsValid())
