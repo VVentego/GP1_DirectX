@@ -21,7 +21,7 @@ namespace dae {
 		{
 			std::cout << "DirectX initialization failed!\n";
 		}
-		m_pCamera = std::make_unique<Camera>(Vector3{ 0,0,0 }, 45, static_cast<float>(m_Width) / m_Height);
+		m_pCamera = std::make_unique<Camera>(Vector3{ 0,0,-10.f }, 45, static_cast<float>(m_Width) / m_Height);
 
 		m_pMeshes.push_back(new Mesh(m_pDevice, m_pCamera.get()));
 

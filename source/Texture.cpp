@@ -7,7 +7,7 @@
 
 namespace dae
 {
-	Texture::Texture(SDL_Surface* pSurface) :
+	Texture::Texture(SDL_Surface* pSurface, ID3D11Device* pDevice) :
 		m_pSurface{ pSurface },
 		m_pSurfacePixels{ (uint32_t*)pSurface->pixels }
 	{
@@ -29,6 +29,21 @@ namespace dae
 		initData.pSysMem = pSurface->pixels;
 		initData.SysMemPitch = static_cast<UINT>(pSurface->pitch);
 		initData.SysMemSlicePitch = static_cast<UINT>(pSurface->h * pSurface->pitch);
+
+		HRESULT hr = pDevice->CreateTexture2D(&desc, &initData, &m_pResource);
+		SDL_FreeSurface(m_pSurface);
+
+		if (FAILED(hr))
+			return;
+
+		D3D11_SHADER_RESOURCE_VIEW_DESC SRVDesc{};
+		SRVDesc.Format = format;
+		SRVDesc.ViewDimension = D3D11_SRV_DIMENSION_TEXTURE2D;
+		SRVDesc.Texture2D.MipLevels = 1;
+
+		hr = pDevice->CreateShaderResourceView(m_pResource, &SRVDesc, &m_pSRV);
+		if (FAILED(hr))
+			return;
 	}
 
 	Texture::~Texture()
@@ -40,7 +55,7 @@ namespace dae
 		}
 	}
 
-	Texture* Texture::LoadFromFile(const std::string& path)
+	Texture* Texture::LoadFromFile(const std::string& path, ID3D11Device* pDevice)
 	{
 		//TODO
 		//Load SDL_Surface using IMG_LOAD
@@ -52,7 +67,7 @@ namespace dae
 
 		SDL_FreeSurface(temp);
 
-		return new Texture(optimisedSurface);
+		return new Texture(optimisedSurface, pDevice);
 	}
 
 	ColorRGB Texture::Sample(const Vector2& uv) const
