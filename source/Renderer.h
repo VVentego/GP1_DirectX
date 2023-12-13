@@ -21,12 +21,13 @@ namespace dae
 
 		void Update(const Timer* pTimer);
 		void Render() const;
-
 	private:
 		SDL_Window* m_pWindow{};
 
 		int m_Width{};
 		int m_Height{};
+
+		std::unique_ptr<Camera> m_pCamera{};
 
 		bool m_IsInitialized{ false };
 		ID3D11Device* m_pDevice{};
@@ -38,8 +39,9 @@ namespace dae
 		ID3D11RenderTargetView* m_pRenderTargetView{ nullptr };
 		IDXGIFactory1* m_pDxgiFactory{ nullptr };
 
-		Mesh* m_pMesh{};
+		std::vector<Mesh*> m_pMeshes{};
 
+		
 		//DIRECTX
 		HRESULT InitializeDirectX();
 		//...

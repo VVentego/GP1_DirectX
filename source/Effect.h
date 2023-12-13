@@ -16,6 +16,8 @@ public:
 	ID3DX11Effect* GetEffect() { return m_pEffect; }
 	ID3DX11EffectTechnique* GetTechnique() { return m_pTechnique; }
 	ID3D11InputLayout* GetInputLayout() { return m_pInputLayout; }
+
+	ID3DX11EffectMatrixVariable* m_pMatWorldViewProjVariable{};
 private:
 	ID3DX11Effect* m_pEffect{};
 	ID3DX11EffectTechnique* m_pTechnique{};

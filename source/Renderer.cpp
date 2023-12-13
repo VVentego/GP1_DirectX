@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "Renderer.h"
+using namespace dae;
 
 namespace dae {
 
@@ -20,8 +21,9 @@ namespace dae {
 		{
 			std::cout << "DirectX initialization failed!\n";
 		}
+		m_pCamera = std::make_unique<Camera>(Vector3{ 0,0,0 }, 45, static_cast<float>(m_Width) / m_Height);
 
-		m_pMesh = new Mesh(m_pDevice);
+		m_pMeshes.push_back(new Mesh(m_pDevice, m_pCamera.get()));
 
 	}
 
@@ -41,13 +43,16 @@ namespace dae {
 		if (m_pDevice) m_pDevice->Release();
 		if (m_pDxgiFactory) m_pDxgiFactory->Release();
 
-		delete m_pMesh;
-		m_pMesh = nullptr;
+		for(Mesh* m : m_pMeshes)
+		{
+			delete m;
+			m = nullptr;
+		}
 	}
 
 	void Renderer::Update(const Timer* pTimer)
 	{
-
+		m_pCamera->Update(pTimer);
 	}
 
 
@@ -61,7 +66,8 @@ namespace dae {
 		m_pDeviceContext->ClearDepthStencilView(m_pDepthStencilView, D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1.f, 0);
 
 		// 2. SET PIPELINE + INVOKE DRAW CALLS (= RENDER)
-		m_pMesh->Render(m_pDeviceContext);
+		for(Mesh* m : m_pMeshes)
+		m->Render(m_pDeviceContext);
 
 		// 3. PRESENT BACKBUFFER (SWAP)
 		m_pSwapChain->Present(0, 0);

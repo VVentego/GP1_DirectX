@@ -1,10 +1,12 @@
 #pragma once
+#include "Camera.h"
+
 namespace dae
 {
 	class Mesh
 	{
 	public:
-		Mesh(ID3D11Device* device);
+		Mesh(ID3D11Device* pDevice, Camera* pCamera);
 		~Mesh();
 		Mesh(const Mesh& mesh) noexcept;
 		Mesh(Mesh&& mesh) noexcept;
@@ -17,21 +19,21 @@ namespace dae
 		{
 			Vector3 position{};
 			ColorRGB color{ colors::White };
-			//Vector2 uv{};
+			Vector2 uv{};
 			//Vector3 normal{};
 			//Vector3 tangent{};
 			//Vector3 viewDirection{};
 		};
 
-		struct Vertex_Out
-		{
-			Vector4 position{};
-			ColorRGB color{ colors::White };
-			Vector2 uv{};
-			Vector3 normal{};
-			Vector3 tangent{};
-			Vector3 viewDirection{};
-		};
+		//struct Vertex_Out
+		//{
+		//	Vector4 position{};
+		//	ColorRGB color{ colors::White };
+		//	Vector2 uv{};
+		//	Vector3 normal{};
+		//	Vector3 tangent{};
+		//	Vector3 viewDirection{};
+		//};
 
 		enum class PrimitiveTopology
 		{
@@ -51,12 +53,13 @@ namespace dae
 		std::vector<uint32_t> indices{};
 		PrimitiveTopology primitiveTopology{ PrimitiveTopology::TriangleStrip };
 
-		std::vector<Vertex_Out> vertices_out{};
+		//std::vector<Vertex_Out> vertices_out{};
 		Texture* diffuse_texture{ nullptr };
 		Texture* normal_map{ nullptr };
 		Texture* glossiness_map{ nullptr };
 		Texture* specular_map{ nullptr };
 		Matrix worldMatrix{};
+		Camera* m_pCamera{};
 	};
 }
 

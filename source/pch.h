@@ -26,3 +26,4 @@
 #include "Effect.h"
 #include "Texture.h"
 #include "Mesh.h"
+#include "Camera.h"

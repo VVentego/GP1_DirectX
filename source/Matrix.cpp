@@ -91,6 +91,21 @@ namespace dae {
 		return *this;
 	}
 
+	std::unique_ptr<float[]> Matrix::ReinterpretMatrix() const
+	{
+		auto result = std::make_unique<float[]>(16);
+
+		for (int i{}; i < 4; ++i)
+		{
+			result.get()[4 * i + 0] = data[i].x; 
+			result.get()[4 * i + 1] = data[i].y;
+			result.get()[4 * i + 2] = data[i].z;
+			result.get()[4 * i + 3] = data[i].w;
+		}
+
+		return result;
+	}
+
 	const Matrix& Matrix::Inverse()
 	{
 		//Optimized Inverse as explained in FGED1 - used widely in other libraries too.
@@ -144,16 +159,25 @@ namespace dae {
 		return out;
 	}
 
+
 	Matrix Matrix::CreateLookAtLH(const Vector3& origin, const Vector3& forward, const Vector3& up)
 	{
-		assert(false && "Not Implemented");
-		return {};
+		Vector3 rightNotNormalized = Vector3::Cross(Vector3::UnitY, forward);
+		Vector3 right = rightNotNormalized.Normalized();
+
+		return { right, up, forward, origin };
 	}
 
 	Matrix Matrix::CreatePerspectiveFovLH(float fov, float aspect, float zn, float zf)
 	{
-		assert(false && "Not Implemented");
-		return {};
+		Matrix projectionMatrix
+		{
+			{ 1.f / (aspect * fov), 0, 0, 0 },
+			{ 0, 1.f / fov, 0, 0 },
+			{ 0, 0, zf / (zf - zn), 1 },
+			{ 0, 0, -(zf * zn) / (zf - zn), 0 }
+		};
+		return projectionMatrix;
 	}
 
 	Vector3 Matrix::GetAxisX() const

@@ -2,12 +2,13 @@
 
 using namespace dae;
 
-Mesh::Mesh(ID3D11Device* pDevice)
+Mesh::Mesh(ID3D11Device* pDevice, Camera* pCamera) : 
+	m_pCamera(pCamera)
 {
 	vertices = {
-		{{ .0f, .5f, .5f }, { 1.f, 0.f, 0.f} },
-		{{ .5f, -.5f, .5f }, { 0.f, 0.f, 1.f} },
-		{{ -.5f, -.5f, .5f }, { 0.f, 1.f, 0.f} }
+		{{ .0f, 3.f, 2.f }, { 1.f, 0.f, 0.f} },
+		{{ 3.f, -3.f, 2.f }, { 0.f, 0.f, 1.f} },
+		{{ -3.f, -3.f, 2.f }, { 0.f, 1.f, 0.f} }
 	};
 
 	indices = { 0, 1, 2 };
@@ -57,7 +58,7 @@ Mesh::Mesh(const Mesh& mesh) noexcept
 	indices = mesh.indices;
 	primitiveTopology = mesh.primitiveTopology;
 
-	vertices_out = mesh.vertices_out;
+	//vertices_out = mesh.vertices_out;
 	diffuse_texture = mesh.diffuse_texture;
 	normal_map = mesh.normal_map;
 	glossiness_map = mesh.glossiness_map;
@@ -75,8 +76,8 @@ Mesh::Mesh(Mesh&& mesh) noexcept
 
 	primitiveTopology = mesh.primitiveTopology;
 
-	vertices_out = mesh.vertices_out;
-	mesh.vertices_out.clear();
+	//vertices_out = mesh.vertices_out;
+	//mesh.vertices_out.clear();
 
 	if (diffuse_texture != nullptr)
 		delete diffuse_texture;
@@ -108,6 +109,10 @@ void Mesh::Render(ID3D11DeviceContext* pDeviceContext)
 
 	//2. Set Input Layout
 	pDeviceContext->IASetInputLayout(m_pEffect->GetInputLayout());
+
+	const Matrix worldViewProj{ worldMatrix * m_pCamera->viewMatrix * m_pCamera->projectionMatrix };
+	m_pEffect->m_pMatWorldViewProjVariable->SetMatrix(worldViewProj.ReinterpretMatrix().get());
+
 
 	//3. Set VertexBuffer
 	constexpr UINT stride = sizeof(Vertex);
