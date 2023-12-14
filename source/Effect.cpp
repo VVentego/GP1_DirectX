@@ -1,102 +1,143 @@
 #include "pch.h"
 #include "Effect.h"
 
-Effect::Effect(ID3D11Device* pDevice, const std::wstring& assetFile) :
-	m_pEffect{ LoadEffect(pDevice, assetFile) }
+namespace dae
 {
-	m_pTechnique = m_pEffect->GetTechniqueByName("DefaultTechnique");
-	if (!m_pTechnique->IsValid())
-		std::wcout << L"Technique not valid!\n";
+	Effect::Effect(ID3D11Device* pDevice, const std::wstring& assetFile) :
+		m_pEffect{ LoadEffect(pDevice, assetFile) }
+	{
+		m_pDefaultTechnique = m_pEffect->GetTechniqueByName("DefaultTechnique");
+		if (!m_pDefaultTechnique->IsValid())
+			std::wcout << L"Technique not valid!\n";
+		m_pLinearTechnique = m_pEffect->GetTechniqueByName("LinearTechnique");
+		if (!m_pLinearTechnique->IsValid())
+			std::wcout << L"Technique not valid!\n";
+		m_pAnisotropicTechnique = m_pEffect->GetTechniqueByName("AnisotropicTechnique");
+		if (!m_pAnisotropicTechnique->IsValid())
+			std::wcout << L"Technique not valid!\n";
 
-	//Create input layout
-	D3DX11_PASS_DESC passDesc{};
-	m_pTechnique->GetPassByIndex(0)->GetDesc(&passDesc);
-	m_pMatWorldViewProjVariable = m_pEffect->GetVariableByName("gWorldViewProj")->AsMatrix();
-	if (!m_pMatWorldViewProjVariable->IsValid())
-		std::wcout << L"m_pMatWorldViewProjVariable not valid!\n";
 
-	//Create Vertex Layout
-	static constexpr uint32_t numElements{ 3 };
-	D3D11_INPUT_ELEMENT_DESC vertexDesc[numElements]{};
+		//Create input layout
+		D3DX11_PASS_DESC passDesc{};
+		m_pDefaultTechnique->GetPassByIndex(0)->GetDesc(&passDesc);
+		m_pMatWorldViewProjVariable = m_pEffect->GetVariableByName("gWorldViewProj")->AsMatrix();
+		if (!m_pMatWorldViewProjVariable->IsValid())
+			std::wcout << L"m_pMatWorldViewProjVariable not valid!\n";
 
-	vertexDesc[0].SemanticName = "POSITION";
-	vertexDesc[0].Format = DXGI_FORMAT_R32G32B32_FLOAT;
-	vertexDesc[0].AlignedByteOffset = 0;
-	vertexDesc[0].InputSlotClass = D3D11_INPUT_PER_VERTEX_DATA;
+		//Create Vertex Layout
+		static constexpr uint32_t numElements{ 3 };
+		D3D11_INPUT_ELEMENT_DESC vertexDesc[numElements]{};
 
-	vertexDesc[1].SemanticName = "COLOR";
-	vertexDesc[1].Format = DXGI_FORMAT_R32G32B32_FLOAT;
-	vertexDesc[1].AlignedByteOffset = 12;
-	vertexDesc[1].InputSlotClass = D3D11_INPUT_PER_VERTEX_DATA;
+		vertexDesc[0].SemanticName = "POSITION";
+		vertexDesc[0].Format = DXGI_FORMAT_R32G32B32_FLOAT;
+		vertexDesc[0].AlignedByteOffset = 0;
+		vertexDesc[0].InputSlotClass = D3D11_INPUT_PER_VERTEX_DATA;
 
-	vertexDesc[2].SemanticName = "TEXCOORD";
-	vertexDesc[2].Format = DXGI_FORMAT_R32G32_FLOAT;
-	vertexDesc[2].AlignedByteOffset = 24;
-	vertexDesc[2].InputSlotClass = D3D11_INPUT_PER_VERTEX_DATA;
+		vertexDesc[1].SemanticName = "COLOR";
+		vertexDesc[1].Format = DXGI_FORMAT_R32G32B32A32_FLOAT;
+		vertexDesc[1].AlignedByteOffset = 12;
+		vertexDesc[1].InputSlotClass = D3D11_INPUT_PER_VERTEX_DATA;
 
-	const HRESULT result = pDevice->CreateInputLayout(
-		vertexDesc,
-		numElements,
-		passDesc.pIAInputSignature,
-		passDesc.IAInputSignatureSize,
-		&m_pInputLayout);
+		vertexDesc[2].SemanticName = "TEXCOORD";
+		vertexDesc[2].Format = DXGI_FORMAT_R32G32_FLOAT;
+		vertexDesc[2].AlignedByteOffset = 24;
+		vertexDesc[2].InputSlotClass = D3D11_INPUT_PER_VERTEX_DATA;
 
-	if (FAILED(result))
-		return;
-}
+		const HRESULT result = pDevice->CreateInputLayout(
+			vertexDesc,
+			numElements,
+			passDesc.pIAInputSignature,
+			passDesc.IAInputSignatureSize,
+			&m_pInputLayout);
 
-Effect::~Effect()
-{
-	m_pInputLayout->Release();
-	m_pTechnique->Release();
-	m_pEffect->Release();
-}
+		if (FAILED(result))
+			return;
 
-ID3DX11Effect* Effect::LoadEffect(ID3D11Device* pDevice, const std::wstring& assetFile)
-{
-	HRESULT result{};
-	ID3D10Blob* pErrorBlob{ nullptr };
-	ID3DX11Effect* pEffect{ nullptr };
+		m_pDiffuseMapVariable = m_pEffect->GetVariableByName("gDiffuseMap")->AsShaderResource();
+		if (!m_pDiffuseMapVariable->IsValid())
+			std::wcout << L"m_pDiffuseMapVariable not valid!\n";
+	}
 
-	DWORD shaderFlags = 0;
+	Effect::~Effect()
+	{
+		m_pDiffuseMapVariable->Release();
+		m_pInputLayout->Release();
+		m_pDefaultTechnique->Release();
+		m_pLinearTechnique->Release();
+		m_pAnisotropicTechnique->Release();
+		m_pEffect->Release();
+	}
+
+	ID3DX11Effect* Effect::LoadEffect(ID3D11Device* pDevice, const std::wstring& assetFile)
+	{
+		HRESULT result{};
+		ID3D10Blob* pErrorBlob{ nullptr };
+		ID3DX11Effect* pEffect{ nullptr };
+
+		DWORD shaderFlags = 0;
 #if defined(DEBUG) || defined(_DEBUG)
-	shaderFlags |= D3DCOMPILE_DEBUG;
-	shaderFlags |= D3DCOMPILE_SKIP_OPTIMIZATION;
+		shaderFlags |= D3DCOMPILE_DEBUG;
+		shaderFlags |= D3DCOMPILE_SKIP_OPTIMIZATION;
 #endif
 
-	result = D3DX11CompileEffectFromFile(assetFile.c_str(),
-		nullptr,
-		nullptr,
-		shaderFlags,
-		0,
-		pDevice,
-		&pEffect,
-		&pErrorBlob);
+		result = D3DX11CompileEffectFromFile(assetFile.c_str(),
+			nullptr,
+			nullptr,
+			shaderFlags,
+			0,
+			pDevice,
+			&pEffect,
+			&pErrorBlob);
 
-	if (FAILED(result))
-	{
-		if (pErrorBlob != nullptr)
+		if (FAILED(result))
 		{
-			const char* pErrors = static_cast<char*>(pErrorBlob->GetBufferPointer());
+			if (pErrorBlob != nullptr)
+			{
+				const char* pErrors = static_cast<char*>(pErrorBlob->GetBufferPointer());
 
-			std::wstringstream ss;
-			for (unsigned int i{}; i < pErrorBlob->GetBufferSize(); ++i)
-				ss << pErrors[i];
+				std::wstringstream ss;
+				for (unsigned int i{}; i < pErrorBlob->GetBufferSize(); ++i)
+					ss << pErrors[i];
 
-			OutputDebugStringW(ss.str().c_str());
-			pErrorBlob->Release();
-			pErrorBlob = nullptr;
+				OutputDebugStringW(ss.str().c_str());
+				pErrorBlob->Release();
+				pErrorBlob = nullptr;
 
-			std::wcout << ss.str() << std::endl;
+				std::wcout << ss.str() << std::endl;
+			}
+			else
+			{
+				std::wstringstream ss;
+				ss << "EffectLoader: Failed to CreateEffectFromFile!\nPath: " << assetFile;
+				std::wcout << ss.str() << std::endl;
+				return nullptr;
+			}
 		}
-		else
+
+		return pEffect;
+	}
+
+	ID3DX11EffectTechnique* Effect::GetTechnique() 
+	{
+		switch (m_currentTechnique)
 		{
-			std::wstringstream ss;
-			ss << "EffectLoader: Failed to CreateEffectFromFile!\nPath: " << assetFile;
-			std::wcout << ss.str() << std::endl;
-			return nullptr;
+		case 0:
+			return m_pDefaultTechnique;
+			break;
+		case 1:
+			return m_pLinearTechnique;
+			break;
+		case 2:
+			return m_pAnisotropicTechnique;
+			break;
+		default:
+			return m_pDefaultTechnique;
 		}
 	}
 
-	return pEffect;
+	void Effect::SetDiffuseMap(Texture* pDiffuseTexture)
+	{
+		if (m_pDiffuseMapVariable)
+			m_pDiffuseMapVariable->SetResource(pDiffuseTexture->GetSRV());
+	}
 }

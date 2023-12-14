@@ -2,19 +2,30 @@
 
 using namespace dae;
 
-Mesh::Mesh(ID3D11Device* pDevice, Camera* pCamera) : 
+Mesh::Mesh(ID3D11Device* pDevice, Camera* pCamera, Texture* pTextureDiffuse, const std::string& fileName) : 
 	m_pCamera(pCamera)
 {
-	vertices = {
-		{{ .0f, 3.f, 2.f }, { 1.f, 0.f, 0.f} },
-		{{ 3.f, -3.f, 2.f }, { 0.f, 0.f, 1.f} },
-		{{ -3.f, -3.f, 2.f }, { 0.f, 1.f, 0.f} }
+	/*vertices = {
+		{{-3, 3, -2},{colors::White},  { 0.f, 0.f }},
+		{{0, 3, -2},{colors::White},   { .5f, 0.f }},
+		{{3, 3, -2},{colors::White},   { 1.f, 0.f }},
+		{{-3, 0, -2}, {colors::White}, { 0.f, .5f }},
+		{{0, 0, -2}, {colors::White},  { .5f, .5f }},
+		{{3, 0, -2}, {colors::White},  { 1.f, .5f }},
+		{{-3, -3, -2}, {colors::White},{ 0.f, 1.f }},
+		{{0, -3, -2}, {colors::White}, { .5f, 1.f }},
+		{{3, -3, -2},{colors::White},  { 1.f, 1.f }}
 	};
 
-	indices = { 0, 1, 2 };
+	indices = { 3, 0, 4, 1, 5, 2, 6, 3, 7, 4, 8, 5 };*/
 
 	m_pEffect = new Effect(pDevice, L"resources/PosCol3D.fx");
+	m_pEffect->SetDiffuseMap(pTextureDiffuse);
+
 	m_pTechnique = m_pEffect->GetTechnique();
+
+	//Load Mesh Object
+	Utils::ParseOBJ(fileName, vertices, indices);
 
 	//Create vertex buffer
 	D3D11_BUFFER_DESC bd = {};
@@ -130,4 +141,10 @@ void Mesh::Render(ID3D11DeviceContext* pDeviceContext)
 		m_pEffect->GetTechnique()->GetPassByIndex(p)->Apply(0, pDeviceContext);
 		pDeviceContext->DrawIndexed(m_NumIndices, 0, 0);
 	}
+}
+
+void Mesh::SetTechnique(const RenderingTechnique& technique)
+{
+	renderingTechnique = technique;
+	m_pEffect->SetTechnique(static_cast<int>(renderingTechnique));
 }

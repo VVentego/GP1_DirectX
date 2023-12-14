@@ -4,7 +4,6 @@ struct SDL_Surface;
 
 namespace dae
 {
-	class Texture;
 	struct Mesh;
 	struct Vertex;
 
@@ -21,6 +20,8 @@ namespace dae
 
 		void Update(const Timer* pTimer);
 		void Render() const;
+
+		void CycleRenderingMode();
 	private:
 		SDL_Window* m_pWindow{};
 
@@ -40,8 +41,11 @@ namespace dae
 		IDXGIFactory1* m_pDxgiFactory{ nullptr };
 
 		std::vector<Mesh*> m_pMeshes{};
-
+		Texture* m_pDiffuseTexture{ nullptr };
 		
+		RenderingTechnique m_RenderingTechnique{ RenderingTechnique::Point };
+		int m_RenderingTechniqueInt{};
+
 		//DIRECTX
 		HRESULT InitializeDirectX();
 		//...

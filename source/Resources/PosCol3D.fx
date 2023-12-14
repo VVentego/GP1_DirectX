@@ -1,5 +1,7 @@
 float4x4 gWorldViewProj : WorldViewProjection;
 
+Texture2D gDiffuseMap : DiffuseMap;
+
 //--------------------------------------------------
 //  Input/output structs
 //--------------------------------------------------
@@ -29,12 +31,43 @@ VS_OUTPUT VS(VS_INPUT input)
     return output;
 }
 
+SamplerState samPoint
+{
+    Filter = MIN_MAG_MIP_POINT;
+    AddressU = Wrap; //or Mirror, Clamp, Border
+    AddressV = Wrap; //or Mirror, Clamp, Border
+};
+
+SamplerState samLinear
+{
+    Filter = MIN_MAG_MIP_LINEAR;
+    AddressU = Wrap; //or Mirror, Clamp, Border
+    AddressV = Wrap; //or Mirror, Clamp, Border
+};
+
+SamplerState samAnisotropic
+{
+    Filter = ANISOTROPIC;
+    AddressU = Wrap; //or Mirror, Clamp, Border
+    AddressV = Wrap; //or Mirror, Clamp, Border
+};
+
 //--------------------------------------------------
 //  Pixel Shader
 //--------------------------------------------------
-float4 PS(VS_OUTPUT input) : SV_TARGET
+float4 PSP(VS_OUTPUT input) : SV_TARGET
 {
-    return float4(input.Color, 1.f);
+    return float4(gDiffuseMap.Sample(samPoint, input.UV));
+}
+
+float4 PSL(VS_OUTPUT input) : SV_TARGET
+{
+    return float4(gDiffuseMap.Sample(samLinear, input.UV));
+}
+
+float4 PSA(VS_OUTPUT input) : SV_TARGET
+{
+    return float4(gDiffuseMap.Sample(samAnisotropic, input.UV));
 }
 
 //--------------------------------------------------
@@ -46,7 +79,27 @@ technique11 DefaultTechnique
     {
         SetVertexShader( CompileShader( vs_5_0, VS() ) );
         SetGeometryShader( NULL );
-        SetPixelShader( CompileShader( ps_5_0, PS() ) );
-
+        SetPixelShader( CompileShader( ps_5_0, PSP() ) );
     }
 }
+
+technique11 LinearTechnique
+{
+    pass P0
+    {
+        SetVertexShader(CompileShader(vs_5_0, VS()));
+        SetGeometryShader(NULL);
+        SetPixelShader(CompileShader(ps_5_0, PSL()));
+    }
+}
+
+technique11 AnisotropicTechnique
+{
+    pass P0
+    {
+        SetVertexShader(CompileShader(vs_5_0, VS()));
+        SetGeometryShader(NULL);
+        SetPixelShader(CompileShader(ps_5_0, PSA()));
+    }
+}
+

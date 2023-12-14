@@ -21,10 +21,10 @@ namespace dae {
 		{
 			std::cout << "DirectX initialization failed!\n";
 		}
-		m_pCamera = std::make_unique<Camera>(Vector3{ 0,0,-10.f }, 45, static_cast<float>(m_Width) / m_Height);
+		m_pCamera = std::make_unique<Camera>(Vector3{ 0,0,-50.f }, 45, static_cast<float>(m_Width) / m_Height);
 
-		m_pMeshes.push_back(new Mesh(m_pDevice, m_pCamera.get()));
-
+		m_pDiffuseTexture = Texture::LoadFromFile("resources/vehicle_diffuse.png", m_pDevice, m_pDeviceContext);
+		m_pMeshes.push_back(new Mesh(m_pDevice, m_pCamera.get(), m_pDiffuseTexture, "resources/vehicle.obj"));
 	}
 
 	Renderer::~Renderer()
@@ -48,6 +48,9 @@ namespace dae {
 			delete m;
 			m = nullptr;
 		}
+
+		delete m_pDiffuseTexture;
+		m_pDiffuseTexture = nullptr;
 	}
 
 	void Renderer::Update(const Timer* pTimer)
@@ -71,6 +74,38 @@ namespace dae {
 
 		// 3. PRESENT BACKBUFFER (SWAP)
 		m_pSwapChain->Present(0, 0);
+	}
+
+	void Renderer::CycleRenderingMode()
+	{
+		for (Mesh* m : m_pMeshes)
+		{
+			if (static_cast<int>(m_RenderingTechnique) < 2)
+			{
+				m_RenderingTechnique = static_cast<RenderingTechnique>(++m_RenderingTechniqueInt);
+				m->SetTechnique(m_RenderingTechnique);
+
+			}
+			else
+			{
+				m_RenderingTechniqueInt = 0;
+				m_RenderingTechnique = static_cast<RenderingTechnique>(m_RenderingTechniqueInt);
+				m->SetTechnique(m_RenderingTechnique);
+			}
+		}
+
+		switch (m_RenderingTechnique)
+		{
+		case RenderingTechnique::Point:
+			std::wcout << L"Rendering technique is now: Point Filtering" << std::endl;
+			break;
+		case RenderingTechnique::Linear:
+			std::wcout << L"Rendering technique is now: Linear Filtering" << std::endl;
+			break;
+		case RenderingTechnique::Anisotropic:
+			std::wcout << L"Rendering technique is now: Anisotropic Filtering" << std::endl;
+			break;
+		}
 	}
 
 	HRESULT Renderer::InitializeDirectX()
