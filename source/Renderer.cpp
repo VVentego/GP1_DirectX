@@ -23,8 +23,11 @@ namespace dae {
 		}
 		m_pCamera = std::make_unique<Camera>(Vector3{ 0,0,-50.f }, 45, static_cast<float>(m_Width) / m_Height);
 
-		m_pDiffuseTexture = Texture::LoadFromFile("resources/vehicle_diffuse.png", m_pDevice, m_pDeviceContext);
-		m_pMeshes.push_back(new Mesh(m_pDevice, m_pCamera.get(), m_pDiffuseTexture, "resources/vehicle.obj"));
+		m_pTextures.diffuse_texture = Texture::LoadFromFile("resources/vehicle_diffuse.png", m_pDevice, m_pDeviceContext);
+		m_pTextures.specular_map = Texture::LoadFromFile("resources/vehicle_specular.png", m_pDevice, m_pDeviceContext);
+		m_pTextures.glossiness_map = Texture::LoadFromFile("resources/vehicle_gloss.png", m_pDevice, m_pDeviceContext);
+		m_pTextures.normal_map = Texture::LoadFromFile("resources/vehicle_normal.png", m_pDevice, m_pDeviceContext);
+		m_pMeshes.push_back(new Mesh(m_pDevice, m_pCamera.get(), &m_pTextures, "resources/vehicle.obj"));
 	}
 
 	Renderer::~Renderer()
@@ -49,13 +52,38 @@ namespace dae {
 			m = nullptr;
 		}
 
-		delete m_pDiffuseTexture;
-		m_pDiffuseTexture = nullptr;
+		if (m_pTextures.diffuse_texture)
+		{
+			delete m_pTextures.diffuse_texture;
+			m_pTextures.diffuse_texture = nullptr;
+		}
+		if (m_pTextures.specular_map)
+		{
+			delete m_pTextures.specular_map;
+			m_pTextures.specular_map = nullptr;
+		}
+		if (m_pTextures.glossiness_map)
+		{
+			delete m_pTextures.glossiness_map;
+			m_pTextures.glossiness_map = nullptr;
+		}
+		if (m_pTextures.normal_map)
+		{
+			delete m_pTextures.normal_map;
+			m_pTextures.normal_map = nullptr;
+		}
 	}
 
 	void Renderer::Update(const Timer* pTimer)
 	{
 		m_pCamera->Update(pTimer);
+
+		const float yawAngle = (cos(pTimer->GetTotal()) + 1.f) / 2.f * PI_2;
+		Matrix rotationTransform = Matrix::CreateRotationY(yawAngle);
+		Matrix scaleTransform = Matrix::CreateScale({ 1.f, 1.f, 1.f });
+		Matrix translationTransform = Matrix::CreateTranslation({ 0.f, 0.f, 50.f });
+
+		m_pMeshes[0]->worldMatrix = {scaleTransform * rotationTransform * translationTransform};
 	}
 
 

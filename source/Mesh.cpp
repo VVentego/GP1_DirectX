@@ -2,8 +2,8 @@
 
 using namespace dae;
 
-Mesh::Mesh(ID3D11Device* pDevice, Camera* pCamera, Texture* pTextureDiffuse, const std::string& fileName) : 
-	m_pCamera(pCamera)
+Mesh::Mesh(ID3D11Device* pDevice, Camera* pCamera, TextureStruct* pTextures, const std::string& fileName) : 
+	m_pCamera(pCamera), m_pTextures{ pTextures }
 {
 	/*vertices = {
 		{{-3, 3, -2},{colors::White},  { 0.f, 0.f }},
@@ -20,7 +20,10 @@ Mesh::Mesh(ID3D11Device* pDevice, Camera* pCamera, Texture* pTextureDiffuse, con
 	indices = { 3, 0, 4, 1, 5, 2, 6, 3, 7, 4, 8, 5 };*/
 
 	m_pEffect = new Effect(pDevice, L"resources/PosCol3D.fx");
-	m_pEffect->SetDiffuseMap(pTextureDiffuse);
+	m_pEffect->SetDiffuseMap(pTextures->diffuse_texture);
+	m_pEffect->SetSpecularMap(pTextures->specular_map);
+	m_pEffect->SetGlossMap(pTextures->glossiness_map);
+	m_pEffect->SetNormalMap(pTextures->normal_map);
 
 	m_pTechnique = m_pEffect->GetTechnique();
 
@@ -70,10 +73,7 @@ Mesh::Mesh(const Mesh& mesh) noexcept
 	primitiveTopology = mesh.primitiveTopology;
 
 	//vertices_out = mesh.vertices_out;
-	diffuse_texture = mesh.diffuse_texture;
-	normal_map = mesh.normal_map;
-	glossiness_map = mesh.glossiness_map;
-	specular_map = mesh.specular_map;
+	m_pTextures = mesh.m_pTextures;
 	worldMatrix = mesh.worldMatrix;
 }
 
@@ -90,25 +90,25 @@ Mesh::Mesh(Mesh&& mesh) noexcept
 	//vertices_out = mesh.vertices_out;
 	//mesh.vertices_out.clear();
 
-	if (diffuse_texture != nullptr)
-		delete diffuse_texture;
-	diffuse_texture = mesh.diffuse_texture;
-	mesh.diffuse_texture = nullptr;
+	if (m_pTextures->diffuse_texture != nullptr)
+		delete m_pTextures->diffuse_texture;
+	m_pTextures->diffuse_texture = mesh.m_pTextures->diffuse_texture;
+	mesh.m_pTextures->diffuse_texture = nullptr;
 
-	if (normal_map != nullptr)
-		delete normal_map;
-	normal_map = mesh.normal_map;
-	mesh.normal_map = nullptr;
+	if (m_pTextures->normal_map != nullptr)
+		delete m_pTextures->normal_map;
+	m_pTextures->normal_map = mesh.m_pTextures->normal_map;
+	mesh.m_pTextures->normal_map = nullptr;
 
-	if (glossiness_map != nullptr)
-		delete glossiness_map;
-	glossiness_map = mesh.glossiness_map;
-	mesh.glossiness_map = nullptr;
+	if (m_pTextures->glossiness_map != nullptr)
+		delete m_pTextures->glossiness_map;
+	m_pTextures->glossiness_map = mesh.m_pTextures->glossiness_map;
+	mesh.m_pTextures->glossiness_map = nullptr;
 
-	if (specular_map != nullptr)
-		delete specular_map;
-	specular_map = mesh.specular_map;
-	mesh.specular_map = nullptr;
+	if (m_pTextures->specular_map != nullptr)
+		delete m_pTextures->specular_map;
+	m_pTextures->specular_map = mesh.m_pTextures->specular_map;
+	mesh.m_pTextures->specular_map = nullptr;
 
 	worldMatrix = mesh.worldMatrix;
 }
@@ -124,6 +124,9 @@ void Mesh::Render(ID3D11DeviceContext* pDeviceContext)
 	const Matrix worldViewProj{ worldMatrix * m_pCamera->viewMatrix * m_pCamera->projectionMatrix };
 	m_pEffect->m_pMatWorldViewProjVariable->SetMatrix(worldViewProj.ReinterpretMatrix().get());
 
+	m_pEffect->m_pMatWorldVariable->SetMatrix(worldMatrix.ReinterpretMatrix().get());
+
+	m_pEffect->m_pMatCameraVariable->SetFloatVector(*cameraMatrix);
 
 	//3. Set VertexBuffer
 	constexpr UINT stride = sizeof(Vertex);

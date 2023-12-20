@@ -27,9 +27,17 @@ namespace dae
 		Anisotropic
 	};
 
+	struct TextureStruct
+	{
+		Texture* diffuse_texture;
+		Texture* normal_map;
+		Texture* glossiness_map;
+		Texture* specular_map;
+	};
+
 	struct Mesh
 	{
-		Mesh(ID3D11Device* pDevice, Camera* pCamera, Texture* pTextureDiffuse, const std::string& fileName);
+		Mesh(ID3D11Device* pDevice, Camera* pCamera, TextureStruct* pTextures, const std::string& fileName);
 		~Mesh();
 		Mesh(const Mesh& mesh) noexcept;
 		Mesh(Mesh&& mesh) noexcept;
@@ -52,13 +60,11 @@ namespace dae
 		PrimitiveTopology primitiveTopology{ PrimitiveTopology::TriangleStrip };
 		RenderingTechnique renderingTechnique{ RenderingTechnique::Point };
 
-		Texture* diffuse_texture{ nullptr };
-		Texture* normal_map{ nullptr };
-		Texture* glossiness_map{ nullptr };
-		Texture* specular_map{ nullptr };
+		TextureStruct* m_pTextures{};
 
 		Matrix worldMatrix{};
 		Camera* m_pCamera{};
+		const float* cameraMatrix[3]{ &m_pCamera->origin.x, &m_pCamera->origin.y, &m_pCamera->origin.z };
 	};
 }
 

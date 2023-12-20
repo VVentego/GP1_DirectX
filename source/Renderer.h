@@ -41,8 +41,9 @@ namespace dae
 		IDXGIFactory1* m_pDxgiFactory{ nullptr };
 
 		std::vector<Mesh*> m_pMeshes{};
-		Texture* m_pDiffuseTexture{ nullptr };
 		
+		TextureStruct m_pTextures{};
+
 		RenderingTechnique m_RenderingTechnique{ RenderingTechnique::Point };
 		int m_RenderingTechniqueInt{};
 

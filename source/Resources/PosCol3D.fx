@@ -3,9 +3,10 @@ float4x4 gWorldViewProj : WorldViewProjection;
 Texture2D gDiffuseMap : DiffuseMap;
 Texture2D gSpecularMap : SpecularMap;
 Texture2D gGlossinessMap : GlossinessMap;
+Texture2D gNormalMap : NormalMap;
 float4x4 gWorldMatrix : WORLD;
-float3 gCameraPosition : CAMERA;
-
+vector gCameraPosition : CAMERA;
+float3 gLightDirection = float3(.557f, -.557f, 557.f);
 //--------------------------------------------------
 //  Input/output structs
 //--------------------------------------------------
@@ -25,20 +26,6 @@ struct VS_OUTPUT
     float3 Normal : NORMAL;
     float3 Tangent : TANGENT;
 };
-
-//--------------------------------------------------
-//  Vertex Shader
-//--------------------------------------------------
-VS_OUTPUT VS(VS_INPUT input)
-{
-    VS_OUTPUT output = (VS_OUTPUT) 0;
-    output.Position = mul(float4(input.Position, 1.f), gWorldViewProj);
-    output.WorldPosition = mul(float4(input.Position, 1.f), gWorldMatrix);
-    output.Normal = mul(normalize(input.Normal), (float3x3) gWorldMatrix);
-    output.Tangent = mul(normalize(input.Tangent), (float3x3) gWorldMatrix);
-    output.UV = input.UV;
-    return output;
-}
 
 SamplerState samPoint
 {
@@ -62,13 +49,78 @@ SamplerState samAnisotropic
 };
 
 //--------------------------------------------------
+//  Vertex Shader
+//--------------------------------------------------
+
+VS_OUTPUT VS(VS_INPUT input)
+{
+    VS_OUTPUT output = (VS_OUTPUT) 0;
+    output.Position = mul(float4(input.Position, 1.f), gWorldViewProj);
+    output.WorldPosition = mul(float4(input.Position, 1.f), gWorldMatrix);
+    output.Normal = mul(normalize(input.Normal), (float3x3) gWorldMatrix);
+    output.Normal = normalize(output.Normal);
+    output.Tangent = mul(normalize(input.Tangent), (float3x3) gWorldMatrix);
+    output.Tangent = normalize(output.Tangent);
+
+    output.UV = input.UV;
+    return output;
+}
+
+//--------------------------------------------------
 //  Pixel Shader
 //--------------------------------------------------
+float4 normalMap(VS_OUTPUT input)
+{
+    float3 binormal = cross(input.Normal, input.Tangent);
+    float4x4 tangentSpaceAxis = float4x4(input.Tangent.x, input.Tangent.y, input.Tangent.z, 0, binormal.x, binormal.y, binormal.z, 0, input.Normal.x, input.Normal.y, input.Normal.z, 0, 0, 0, 0, 0);
+
+    float4 normalMapColor = gNormalMap.Sample(samPoint, input.UV);
+    normalMapColor = 2.f * normalMapColor - float4(1.f, 1.f, 1.f, .0f);
+    
+    return mul(normalMapColor, tangentSpaceAxis);
+}
+
+float3 phong(VS_OUTPUT input, float3 viewDirection)
+{
+    const float shininess = 25.f;
+    
+    float3 reflectVector = reflect(normalize(-gLightDirection), input.Normal);
+    float cosA = dot(reflectVector, viewDirection);
+    cosA = max(0.f, cosA);
+    
+    float4 specularValue = gSpecularMap.Sample(samPoint, input.UV);
+    float4 glossinessValue = gGlossinessMap.Sample(samPoint, input.UV);
+    
+    float exp = (glossinessValue.r + glossinessValue.g + glossinessValue.b) / 3.f * shininess;
+    return float3(specularValue.xyz * pow(cosA, exp));
+}
+
+float3 lambert(float kd, float4 cd)
+{
+    float pi = 3.141592653589793f;
+    float3 result = kd * cd.xyz;
+    
+    return result / pi;
+}
+
 float4 PSP(VS_OUTPUT input) : SV_TARGET
 {
-    float3 invViewDirection = normalize(gCameraPosition - input.WorldPosition.xyz);
-    float3 viewDirection = invViewDirection;
-    return float4(gDiffuseMap.Sample(samPoint, input.UV));
+    float3 invViewDirection = normalize(gCameraPosition.xyz - input.WorldPosition.xyz);
+    float diffuseReflectance = 7.f;
+    
+    input.Normal = normalMap(input).xyz;
+    
+    float3 phongResult = phong(input, invViewDirection);
+    
+    float3 lambertResult = lambert(diffuseReflectance, gDiffuseMap.Sample(samPoint, input.UV));
+    
+    float lambertCosLaw = dot(input.Normal, normalize(-gLightDirection));
+
+    lambertCosLaw = saturate(lambertCosLaw);
+    
+    float4 result = float4(lambertResult, 1.f) + float4(phongResult, 0.f);
+    
+    return result * lambertCosLaw;
 }
 
 float4 PSL(VS_OUTPUT input) : SV_TARGET

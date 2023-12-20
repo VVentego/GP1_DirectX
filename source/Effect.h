@@ -23,7 +23,12 @@ namespace dae
 		ID3D11InputLayout* GetInputLayout() { return m_pInputLayout; }
 
 		ID3DX11EffectMatrixVariable* m_pMatWorldViewProjVariable{};
+		ID3DX11EffectMatrixVariable* m_pMatWorldVariable{};
+		ID3DX11EffectVectorVariable* m_pMatCameraVariable{};
 		void SetDiffuseMap(Texture* pDiffuseTexture);
+		void SetSpecularMap(Texture* pSpecularTexture);
+		void SetGlossMap(Texture* pGlossTexture);
+		void SetNormalMap(Texture* pNormalTexture);
 	private:
 		ID3DX11Effect* m_pEffect{};
 		ID3DX11EffectTechnique* m_pDefaultTechnique{};
@@ -31,6 +36,9 @@ namespace dae
 		ID3DX11EffectTechnique* m_pAnisotropicTechnique{};
 		ID3D11InputLayout* m_pInputLayout{};
 		ID3DX11EffectShaderResourceVariable* m_pDiffuseMapVariable{};
+		ID3DX11EffectShaderResourceVariable* m_pSpecularMapVariable{};
+		ID3DX11EffectShaderResourceVariable* m_pGlossMapVariable{};
+		ID3DX11EffectShaderResourceVariable* m_pNormalMapVariable{};
 		int m_currentTechnique{};
 	};
 }
