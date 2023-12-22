@@ -65,9 +65,6 @@ Mesh::Mesh(ID3D11Device* pDevice, Camera* pCamera, TextureStruct* pTextures, con
 
 Mesh::~Mesh()
 {
-	//delete m_pEffect;
-	//m_pEffect = nullptr;
-
 	m_pTechnique = nullptr;
 	m_pIndexBuffer->Release();
 	m_pDeviceContext = nullptr;
@@ -96,9 +93,6 @@ Mesh::Mesh(Mesh&& mesh) noexcept
 	mesh.indices.clear();
 
 	primitiveTopology = mesh.primitiveTopology;
-
-	//vertices_out = mesh.vertices_out;
-	//mesh.vertices_out.clear();
 
 	if (m_pTextures->diffuse_texture != nullptr)
 		delete m_pTextures->diffuse_texture;

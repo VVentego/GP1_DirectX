@@ -91,12 +91,16 @@ namespace dae {
 	{
 		m_pCamera->Update(pTimer);
 
-		//const float yawAngle = (cos(pTimer->GetTotal()) + 1.f) / 2.f * PI_2;
-		//Matrix rotationTransform = Matrix::CreateRotationY(yawAngle);
-		//Matrix scaleTransform = Matrix::CreateScale({ 1.f, 1.f, 1.f });
-		//Matrix translationTransform = Matrix::CreateTranslation({ 0.f, 0.f, 50.f });
+		if(m_DoRotation)
+		{
+			const float yawAngle = (cos(pTimer->GetTotal()) + 1.f) / 2.f * PI_2;
+			Matrix rotationTransform = Matrix::CreateRotationY(yawAngle);
+			Matrix scaleTransform = Matrix::CreateScale({ 1.f, 1.f, 1.f });
+			Matrix translationTransform = Matrix::CreateTranslation({ 0.f, 0.f, 50.f });
 
-		//m_pMeshes[0]->worldMatrix = {scaleTransform * rotationTransform * translationTransform};
+			for (auto m : m_pMeshes)
+				m->worldMatrix = { scaleTransform * rotationTransform * translationTransform };
+		}
 	}
 
 
@@ -110,8 +114,9 @@ namespace dae {
 		m_pDeviceContext->ClearDepthStencilView(m_pDepthStencilView, D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1.f, 0);
 
 		// 2. SET PIPELINE + INVOKE DRAW CALLS (= RENDER)
-		for(Mesh* m : m_pMeshes)
-		m->Render(m_pDeviceContext);
+		m_pMeshes[0]->Render(m_pDeviceContext);
+		if (m_RenderFire)
+			m_pMeshes[1]->Render(m_pDeviceContext);
 
 		// 3. PRESENT BACKBUFFER (SWAP)
 		m_pSwapChain->Present(0, 0);

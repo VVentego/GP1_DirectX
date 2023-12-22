@@ -7,6 +7,40 @@ Texture2D gNormalMap : NormalMap;
 float4x4 gWorldMatrix : WORLD;
 vector gCameraPosition : CAMERA;
 float3 gLightDirection = float3(.557f, -.557f, 557.f);
+
+RasterizerState gRasterizerState
+{
+    CullMode = back;
+    FrontCounterClockwise = false;
+};
+
+BlendState gBlendState
+{
+    BlendEnable[0] = false;
+};
+DepthStencilState gDepthStencilState
+{
+    DepthEnable = true;
+    DepthWriteMask = 1;
+    DepthFunc = less;
+    StencilEnable = false;
+
+    StencilReadMask = 0x0F;
+    StencilWriteMask = 0x0F;
+
+    FrontFaceStencilFunc = always;
+    BackFaceStencilFunc = always;
+
+    FrontFaceStencilDepthFail = keep;
+    BackFaceStencilDepthFail = keep;
+
+    FrontFaceStencilPass = keep;
+    BackFaceStencilPass = keep;
+
+    FrontFaceStencilFail = keep;
+    BackFaceStencilFail = keep;
+};
+
 //--------------------------------------------------
 //  Input/output structs
 //--------------------------------------------------
@@ -69,27 +103,27 @@ VS_OUTPUT VS(VS_INPUT input)
 //--------------------------------------------------
 //  Pixel Shader
 //--------------------------------------------------
-float4 normalMap(VS_OUTPUT input)
+float4 normalMap(VS_OUTPUT input, SamplerState samState)
 {
     float3 binormal = cross(input.Normal, input.Tangent);
     float4x4 tangentSpaceAxis = float4x4(input.Tangent.x, input.Tangent.y, input.Tangent.z, 0, binormal.x, binormal.y, binormal.z, 0, input.Normal.x, input.Normal.y, input.Normal.z, 0, 0, 0, 0, 0);
 
-    float4 normalMapColor = gNormalMap.Sample(samPoint, input.UV);
+    float4 normalMapColor = gNormalMap.Sample(samState, input.UV);
     normalMapColor = 2.f * normalMapColor - float4(1.f, 1.f, 1.f, .0f);
     
     return mul(normalMapColor, tangentSpaceAxis);
 }
 
-float3 phong(VS_OUTPUT input, float3 viewDirection)
+float3 phong(VS_OUTPUT input, float3 viewDirection, SamplerState samState)
 {
     const float shininess = 25.f;
     
-    float3 reflectVector = reflect(normalize(-gLightDirection), input.Normal);
+    float3 reflectVector = reflect(normalize(gLightDirection), input.Normal);
     float cosA = dot(reflectVector, viewDirection);
     cosA = max(0.f, cosA);
     
-    float4 specularValue = gSpecularMap.Sample(samPoint, input.UV);
-    float4 glossinessValue = gGlossinessMap.Sample(samPoint, input.UV);
+    float4 specularValue = gSpecularMap.Sample(samState, input.UV);
+    float4 glossinessValue = gGlossinessMap.Sample(samState, input.UV);
     
     float exp = (glossinessValue.r + glossinessValue.g + glossinessValue.b) / 3.f * shininess;
     return float3(specularValue.xyz * pow(cosA, exp));
@@ -108,9 +142,9 @@ float4 PSP(VS_OUTPUT input) : SV_TARGET
     float3 invViewDirection = normalize(gCameraPosition.xyz - input.WorldPosition.xyz);
     float diffuseReflectance = 7.f;
     
-    input.Normal = normalMap(input).xyz;
+    input.Normal = normalMap(input, samPoint).xyz;
     
-    float3 phongResult = phong(input, invViewDirection);
+    float3 phongResult = phong(input, invViewDirection, samPoint);
     
     float3 lambertResult = lambert(diffuseReflectance, gDiffuseMap.Sample(samPoint, input.UV));
     
@@ -125,12 +159,42 @@ float4 PSP(VS_OUTPUT input) : SV_TARGET
 
 float4 PSL(VS_OUTPUT input) : SV_TARGET
 {
-    return float4(gDiffuseMap.Sample(samLinear, input.UV));
+    float3 invViewDirection = normalize(gCameraPosition.xyz - input.WorldPosition.xyz);
+    float diffuseReflectance = 7.f;
+    
+    input.Normal = normalMap(input, samLinear).xyz;
+    
+    float3 phongResult = phong(input, invViewDirection, samLinear);
+    
+    float3 lambertResult = lambert(diffuseReflectance, gDiffuseMap.Sample(samLinear, input.UV));
+    
+    float lambertCosLaw = dot(input.Normal, normalize(-gLightDirection));
+
+    lambertCosLaw = saturate(lambertCosLaw);
+    
+    float4 result = float4(lambertResult, 1.f) + float4(phongResult, 0.f);
+    
+    return result * lambertCosLaw;
 }
 
 float4 PSA(VS_OUTPUT input) : SV_TARGET
 {
-    return float4(gDiffuseMap.Sample(samAnisotropic, input.UV));
+    float3 invViewDirection = normalize(gCameraPosition.xyz - input.WorldPosition.xyz);
+    float diffuseReflectance = 7.f;
+    
+    input.Normal = normalMap(input, samAnisotropic).xyz;
+    
+    float3 phongResult = phong(input, invViewDirection, samAnisotropic);
+    
+    float3 lambertResult = lambert(diffuseReflectance, gDiffuseMap.Sample(samAnisotropic, input.UV));
+    
+    float lambertCosLaw = dot(input.Normal, normalize(-gLightDirection));
+
+    lambertCosLaw = saturate(lambertCosLaw);
+    
+    float4 result = float4(lambertResult, 1.f) + float4(phongResult, 0.f);
+    
+    return result * lambertCosLaw;
 }
 
 //--------------------------------------------------
@@ -140,6 +204,9 @@ technique11 DefaultTechnique
 {
     pass P0
     {
+        SetRasterizerState(gRasterizerState);
+        SetDepthStencilState(gDepthStencilState, 0);
+        SetBlendState(gBlendState, float4(0.f, 0.f, 0.f, 0.f), 0xFFFFFFFF);
         SetVertexShader( CompileShader( vs_5_0, VS() ) );
         SetGeometryShader( NULL );
         SetPixelShader( CompileShader( ps_5_0, PSP() ) );
@@ -150,6 +217,9 @@ technique11 LinearTechnique
 {
     pass P0
     {
+        SetRasterizerState(gRasterizerState);
+        SetDepthStencilState(gDepthStencilState, 0);
+        SetBlendState(gBlendState, float4(0.f, 0.f, 0.f, 0.f), 0xFFFFFFFF);
         SetVertexShader(CompileShader(vs_5_0, VS()));
         SetGeometryShader(NULL);
         SetPixelShader(CompileShader(ps_5_0, PSL()));
@@ -160,6 +230,9 @@ technique11 AnisotropicTechnique
 {
     pass P0
     {
+        SetRasterizerState(gRasterizerState);
+        SetDepthStencilState(gDepthStencilState, 0);
+        SetBlendState(gBlendState, float4(0.f, 0.f, 0.f, 0.f), 0xFFFFFFFF);
         SetVertexShader(CompileShader(vs_5_0, VS()));
         SetGeometryShader(NULL);
         SetPixelShader(CompileShader(ps_5_0, PSA()));

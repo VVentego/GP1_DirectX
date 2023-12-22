@@ -2,7 +2,7 @@
 #include "Effect.h"
 namespace dae
 {
-	class VehicleEffect : public Effect
+	class VehicleEffect final : public Effect
 	{
 	public:
 		VehicleEffect(ID3D11Device* pDevice);

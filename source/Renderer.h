@@ -22,6 +22,15 @@ namespace dae
 		void Render() const;
 
 		void CycleRenderingMode();
+
+		void ToggleRotation() { 
+			m_DoRotation = !m_DoRotation; 
+		std::cout << "Rotation toggled: " << m_DoRotation << std::endl; }
+
+		void ToggleRenderFire() { 
+			m_RenderFire = !m_RenderFire; 
+		std::cout << "Fire toggled: " << m_RenderFire << std::endl; }
+
 	private:
 		SDL_Window* m_pWindow{};
 
@@ -50,7 +59,8 @@ namespace dae
 
 		RenderingTechnique m_RenderingTechnique{ RenderingTechnique::Point };
 		int m_RenderingTechniqueInt{};
-
+		bool m_DoRotation{ true };
+		bool m_RenderFire{ true };
 		//DIRECTX
 		HRESULT InitializeDirectX();
 		//...

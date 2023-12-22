@@ -60,7 +60,10 @@ int main(int argc, char* args[])
 				//if (e.key.keysym.scancode == SDL_SCANCODE_X)
 				if (e.key.keysym.scancode == SDL_SCANCODE_F2)
 					pRenderer->CycleRenderingMode();
-
+				if (e.key.keysym.scancode == SDL_SCANCODE_F4)
+					pRenderer->ToggleRotation();
+				if (e.key.keysym.scancode == SDL_SCANCODE_F3)
+					pRenderer->ToggleRenderFire();
 				break;
 			default: ;
 			}
