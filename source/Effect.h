@@ -1,5 +1,4 @@
 #pragma once
-
 namespace dae
 {
 	class Texture;
@@ -17,19 +16,20 @@ namespace dae
 
 		static ID3DX11Effect* LoadEffect(ID3D11Device* pDevice, const std::wstring& assetFile);
 
-		ID3DX11Effect* GetEffect() { return m_pEffect; }
-		ID3DX11EffectTechnique* GetTechnique();
-		void SetTechnique(const int techniqueNr) { m_currentTechnique = techniqueNr; }
-		ID3D11InputLayout* GetInputLayout() { return m_pInputLayout; }
+		virtual ID3DX11Effect* GetEffect() { return m_pEffect; }
+		virtual ID3DX11EffectTechnique* GetTechnique();
+		virtual void SetTechnique(const int techniqueNr) { m_currentTechnique = techniqueNr; }
+		virtual ID3D11InputLayout* GetInputLayout() { return m_pInputLayout; }
 
 		ID3DX11EffectMatrixVariable* m_pMatWorldViewProjVariable{};
 		ID3DX11EffectMatrixVariable* m_pMatWorldVariable{};
 		ID3DX11EffectVectorVariable* m_pMatCameraVariable{};
-		void SetDiffuseMap(Texture* pDiffuseTexture);
-		void SetSpecularMap(Texture* pSpecularTexture);
-		void SetGlossMap(Texture* pGlossTexture);
-		void SetNormalMap(Texture* pNormalTexture);
-	private:
+		virtual void SetDiffuseMap(Texture* pDiffuseTexture);
+		virtual void SetSpecularMap(Texture* pSpecularTexture);
+		virtual void SetGlossMap(Texture* pGlossTexture);
+		virtual void SetNormalMap(Texture* pNormalTexture);
+
+	protected:
 		ID3DX11Effect* m_pEffect{};
 		ID3DX11EffectTechnique* m_pDefaultTechnique{};
 		ID3DX11EffectTechnique* m_pLinearTechnique{};

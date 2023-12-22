@@ -41,8 +41,12 @@ namespace dae
 		IDXGIFactory1* m_pDxgiFactory{ nullptr };
 
 		std::vector<Mesh*> m_pMeshes{};
-		
-		TextureStruct m_pTextures{};
+
+		std::shared_ptr<FireEffect> m_pFireEffect{};
+		std::shared_ptr<VehicleEffect> m_pVehicleEffect{};
+
+		TextureStruct m_pVehicleTextures{};
+		TextureStruct m_pFireTextures{};
 
 		RenderingTechnique m_RenderingTechnique{ RenderingTechnique::Point };
 		int m_RenderingTechniqueInt{};

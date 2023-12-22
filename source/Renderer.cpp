@@ -23,15 +23,23 @@ namespace dae {
 		}
 		m_pCamera = std::make_unique<Camera>(Vector3{ 0,0,-50.f }, 45, static_cast<float>(m_Width) / m_Height);
 
-		m_pTextures.diffuse_texture = Texture::LoadFromFile("resources/vehicle_diffuse.png", m_pDevice, m_pDeviceContext);
-		m_pTextures.specular_map = Texture::LoadFromFile("resources/vehicle_specular.png", m_pDevice, m_pDeviceContext);
-		m_pTextures.glossiness_map = Texture::LoadFromFile("resources/vehicle_gloss.png", m_pDevice, m_pDeviceContext);
-		m_pTextures.normal_map = Texture::LoadFromFile("resources/vehicle_normal.png", m_pDevice, m_pDeviceContext);
-		m_pMeshes.push_back(new Mesh(m_pDevice, m_pCamera.get(), &m_pTextures, "resources/vehicle.obj"));
+		m_pVehicleTextures.diffuse_texture = Texture::LoadFromFile("resources/vehicle_diffuse.png", m_pDevice, m_pDeviceContext);
+		m_pVehicleTextures.specular_map = Texture::LoadFromFile("resources/vehicle_specular.png", m_pDevice, m_pDeviceContext);
+		m_pVehicleTextures.glossiness_map = Texture::LoadFromFile("resources/vehicle_gloss.png", m_pDevice, m_pDeviceContext);
+		m_pVehicleTextures.normal_map = Texture::LoadFromFile("resources/vehicle_normal.png", m_pDevice, m_pDeviceContext);
+
+		m_pVehicleEffect = std::make_shared<VehicleEffect>(m_pDevice);
+		m_pMeshes.push_back(new Mesh(m_pDevice, m_pCamera.get(), &m_pVehicleTextures, "resources/vehicle.obj", m_pVehicleEffect.get()));
+
+		m_pFireTextures.diffuse_texture = Texture::LoadFromFile("resources/fireFX_Diffuse.png", m_pDevice, m_pDeviceContext);
+
+		m_pFireEffect = std::make_shared<FireEffect>(m_pDevice);
+		m_pMeshes.push_back(new Mesh(m_pDevice, m_pCamera.get(), &m_pFireTextures, "resources/fireFX.obj", m_pFireEffect.get()));
 	}
 
 	Renderer::~Renderer()
 	{
+
 		if (m_pRenderTargetView) m_pRenderTargetView->Release();
 		if (m_pRenderTargetBuffer) m_pRenderTargetBuffer->Release();
 		if (m_pDepthStencilView) m_pDepthStencilView->Release();
@@ -52,25 +60,30 @@ namespace dae {
 			m = nullptr;
 		}
 
-		if (m_pTextures.diffuse_texture)
+		if (m_pVehicleTextures.diffuse_texture)
 		{
-			delete m_pTextures.diffuse_texture;
-			m_pTextures.diffuse_texture = nullptr;
+			delete m_pVehicleTextures.diffuse_texture;
+			m_pVehicleTextures.diffuse_texture = nullptr;
 		}
-		if (m_pTextures.specular_map)
+		if (m_pVehicleTextures.specular_map)
 		{
-			delete m_pTextures.specular_map;
-			m_pTextures.specular_map = nullptr;
+			delete m_pVehicleTextures.specular_map;
+			m_pVehicleTextures.specular_map = nullptr;
 		}
-		if (m_pTextures.glossiness_map)
+		if (m_pVehicleTextures.glossiness_map)
 		{
-			delete m_pTextures.glossiness_map;
-			m_pTextures.glossiness_map = nullptr;
+			delete m_pVehicleTextures.glossiness_map;
+			m_pVehicleTextures.glossiness_map = nullptr;
 		}
-		if (m_pTextures.normal_map)
+		if (m_pVehicleTextures.normal_map)
 		{
-			delete m_pTextures.normal_map;
-			m_pTextures.normal_map = nullptr;
+			delete m_pVehicleTextures.normal_map;
+			m_pVehicleTextures.normal_map = nullptr;
+		}
+		if (m_pFireTextures.diffuse_texture)
+		{
+			delete m_pFireTextures.diffuse_texture;
+			m_pFireTextures.diffuse_texture = nullptr;
 		}
 	}
 
@@ -78,12 +91,12 @@ namespace dae {
 	{
 		m_pCamera->Update(pTimer);
 
-		const float yawAngle = (cos(pTimer->GetTotal()) + 1.f) / 2.f * PI_2;
-		Matrix rotationTransform = Matrix::CreateRotationY(yawAngle);
-		Matrix scaleTransform = Matrix::CreateScale({ 1.f, 1.f, 1.f });
-		Matrix translationTransform = Matrix::CreateTranslation({ 0.f, 0.f, 50.f });
+		//const float yawAngle = (cos(pTimer->GetTotal()) + 1.f) / 2.f * PI_2;
+		//Matrix rotationTransform = Matrix::CreateRotationY(yawAngle);
+		//Matrix scaleTransform = Matrix::CreateScale({ 1.f, 1.f, 1.f });
+		//Matrix translationTransform = Matrix::CreateTranslation({ 0.f, 0.f, 50.f });
 
-		m_pMeshes[0]->worldMatrix = {scaleTransform * rotationTransform * translationTransform};
+		//m_pMeshes[0]->worldMatrix = {scaleTransform * rotationTransform * translationTransform};
 	}
 
 

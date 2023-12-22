@@ -2,8 +2,10 @@
 
 using namespace dae;
 
-Mesh::Mesh(ID3D11Device* pDevice, Camera* pCamera, TextureStruct* pTextures, const std::string& fileName) : 
-	m_pCamera(pCamera), m_pTextures{ pTextures }
+Mesh::Mesh(ID3D11Device* pDevice, Camera* pCamera, TextureStruct* pTextures, const std::string& fileName, Effect* pEffect) : 
+	m_pCamera(pCamera), 
+	m_pTextures{ pTextures },
+	m_pEffect{ pEffect }
 {
 	/*vertices = {
 		{{-3, 3, -2},{colors::White},  { 0.f, 0.f }},
@@ -19,10 +21,13 @@ Mesh::Mesh(ID3D11Device* pDevice, Camera* pCamera, TextureStruct* pTextures, con
 
 	indices = { 3, 0, 4, 1, 5, 2, 6, 3, 7, 4, 8, 5 };*/
 
-	m_pEffect = new Effect(pDevice, L"resources/PosCol3D.fx");
+	if(pTextures->diffuse_texture)
 	m_pEffect->SetDiffuseMap(pTextures->diffuse_texture);
+	if (pTextures->specular_map)
 	m_pEffect->SetSpecularMap(pTextures->specular_map);
+	if (pTextures->glossiness_map)
 	m_pEffect->SetGlossMap(pTextures->glossiness_map);
+	if (pTextures->normal_map)
 	m_pEffect->SetNormalMap(pTextures->normal_map);
 
 	m_pTechnique = m_pEffect->GetTechnique();
@@ -60,10 +65,15 @@ Mesh::Mesh(ID3D11Device* pDevice, Camera* pCamera, TextureStruct* pTextures, con
 
 Mesh::~Mesh()
 {
-	delete m_pEffect;
-	m_pEffect = nullptr;
+	//delete m_pEffect;
+	//m_pEffect = nullptr;
+
+	m_pTechnique = nullptr;
 	m_pIndexBuffer->Release();
+	m_pDeviceContext = nullptr;
 	m_pVertexBuffer->Release();
+	m_pInputLayout = nullptr;
+	m_pTextures = nullptr;
 }
 
 Mesh::Mesh(const Mesh& mesh) noexcept

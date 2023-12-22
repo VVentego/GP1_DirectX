@@ -8,6 +8,9 @@
     <Filter Include="Misc">
       <UniqueIdentifier>{72056cb6-72a2-42b7-b05e-376f1ddd957e}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Effects">
+      <UniqueIdentifier>{87b21546-87bb-4b8f-b7bb-b45f3192bdc6}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Renderer.h" />
@@ -42,14 +45,20 @@
     <ClInclude Include="Texture.h">
       <Filter>Misc</Filter>
     </ClInclude>
-    <ClInclude Include="Effect.h">
-      <Filter>Misc</Filter>
-    </ClInclude>
     <ClInclude Include="Mesh.h">
       <Filter>Misc</Filter>
     </ClInclude>
     <ClInclude Include="Camera.h" />
     <ClInclude Include="Utils.h" />
+    <ClInclude Include="VehicleEffect.h">
+      <Filter>Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="Effect.h">
+      <Filter>Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="FireEffect.h">
+      <Filter>Effects</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp" />
@@ -73,11 +82,17 @@
     <ClCompile Include="Texture.cpp">
       <Filter>Misc</Filter>
     </ClCompile>
-    <ClCompile Include="Effect.cpp">
-      <Filter>Misc</Filter>
-    </ClCompile>
     <ClCompile Include="Mesh.cpp">
       <Filter>Misc</Filter>
+    </ClCompile>
+    <ClCompile Include="VehicleEffect.cpp">
+      <Filter>Effects</Filter>
+    </ClCompile>
+    <ClCompile Include="Effect.cpp">
+      <Filter>Effects</Filter>
+    </ClCompile>
+    <ClCompile Include="FireEffect.cpp">
+      <Filter>Effects</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

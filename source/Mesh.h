@@ -37,7 +37,7 @@ namespace dae
 
 	struct Mesh
 	{
-		Mesh(ID3D11Device* pDevice, Camera* pCamera, TextureStruct* pTextures, const std::string& fileName);
+		Mesh(ID3D11Device* pDevice, Camera* pCamera, TextureStruct* pTextures, const std::string& fileName, Effect* pEffect);
 		~Mesh();
 		Mesh(const Mesh& mesh) noexcept;
 		Mesh(Mesh&& mesh) noexcept;

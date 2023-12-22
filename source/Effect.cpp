@@ -16,14 +16,13 @@ namespace dae
 		if (!m_pAnisotropicTechnique->IsValid())
 			std::wcout << L"Technique not valid!\n";
 
-
 		//Create input layout
 		D3DX11_PASS_DESC passDesc{};
 		m_pDefaultTechnique->GetPassByIndex(0)->GetDesc(&passDesc);
 		m_pMatWorldViewProjVariable = m_pEffect->GetVariableByName("gWorldViewProj")->AsMatrix();
 		if (!m_pMatWorldViewProjVariable->IsValid())
 			std::wcout << L"m_pMatWorldViewProjVariable not valid!\n";
-		
+
 		m_pMatWorldVariable = m_pEffect->GetVariableByName("gWorldMatrix")->AsMatrix();
 		if (!m_pMatWorldVariable->IsValid())
 			std::wcout << L"m_pMatWorldVariable is not valid!\n";
@@ -67,16 +66,7 @@ namespace dae
 
 		m_pDiffuseMapVariable = m_pEffect->GetVariableByName("gDiffuseMap")->AsShaderResource();
 		if (!m_pDiffuseMapVariable->IsValid())
-			std::wcout << L"m_pDiffuseMapVariable not valid!\n";
-		m_pSpecularMapVariable = m_pEffect->GetVariableByName("gSpecularMap")->AsShaderResource();
-		if (!m_pSpecularMapVariable->IsValid())
-			std::wcout << L"m_pSpecularMapVariable not valid!\n";
-		m_pGlossMapVariable = m_pEffect->GetVariableByName("gGlossinessMap")->AsShaderResource();
-		if (!m_pGlossMapVariable->IsValid())
-			std::wcout << L"m_pGlossMapVariable not valid!\n";
-		m_pNormalMapVariable = m_pEffect->GetVariableByName("gNormalMap")->AsShaderResource();
-		if (!m_pNormalMapVariable->IsValid())
-			std::wcout << L"m_pNormalMapVariable not valid!\n";
+			std::wcout << L"m_pDiffuseMapVariable not valid!" << std::endl;
 	}
 
 	Effect::~Effect()
@@ -85,14 +75,51 @@ namespace dae
 		m_pMatWorldVariable->Release();
 		m_pMatCameraVariable->Release();
 		m_pDiffuseMapVariable->Release();
-		m_pSpecularMapVariable->Release();
-		m_pGlossMapVariable->Release();
-		m_pNormalMapVariable->Release();
 		m_pInputLayout->Release();
 		m_pDefaultTechnique->Release();
 		m_pLinearTechnique->Release();
 		m_pAnisotropicTechnique->Release();
 		m_pEffect->Release();
+	}
+
+
+	void Effect::SetDiffuseMap(Texture* pDiffuseTexture)
+	{
+		if (m_pDiffuseMapVariable)
+			m_pDiffuseMapVariable->SetResource(pDiffuseTexture->GetSRV());
+	}
+	void Effect::SetSpecularMap(Texture* pSpecularTexture)
+	{
+		if (m_pSpecularMapVariable)
+			m_pSpecularMapVariable->SetResource(pSpecularTexture->GetSRV());
+	}
+	void Effect::SetGlossMap(Texture* pGlossTexture)
+	{
+		if (m_pGlossMapVariable)
+			m_pGlossMapVariable->SetResource(pGlossTexture->GetSRV());
+	}
+	void Effect::SetNormalMap(Texture* pNormalTexture)
+	{
+		if (m_pNormalMapVariable)
+			m_pNormalMapVariable->SetResource(pNormalTexture->GetSRV());
+	}
+
+	ID3DX11EffectTechnique* Effect::GetTechnique()
+	{
+		switch (m_currentTechnique)
+		{
+		case 0:
+			return m_pDefaultTechnique;
+			break;
+		case 1:
+			return m_pLinearTechnique;
+			break;
+		case 2:
+			return m_pAnisotropicTechnique;
+			break;
+		default:
+			return m_pDefaultTechnique;
+		}
 	}
 
 	ID3DX11Effect* Effect::LoadEffect(ID3D11Device* pDevice, const std::wstring& assetFile)
@@ -142,44 +169,5 @@ namespace dae
 		}
 
 		return pEffect;
-	}
-
-	ID3DX11EffectTechnique* Effect::GetTechnique() 
-	{
-		switch (m_currentTechnique)
-		{
-		case 0:
-			return m_pDefaultTechnique;
-			break;
-		case 1:
-			return m_pLinearTechnique;
-			break;
-		case 2:
-			return m_pAnisotropicTechnique;
-			break;
-		default:
-			return m_pDefaultTechnique;
-		}
-	}
-
-	void Effect::SetDiffuseMap(Texture* pDiffuseTexture)
-	{
-		if (m_pDiffuseMapVariable)
-			m_pDiffuseMapVariable->SetResource(pDiffuseTexture->GetSRV());
-	}
-	void Effect::SetSpecularMap(Texture* pSpecularTexture)
-	{
-		if (m_pSpecularMapVariable)
-			m_pSpecularMapVariable->SetResource(pSpecularTexture->GetSRV());
-	}
-	void Effect::SetGlossMap(Texture* pGlossTexture)
-	{
-		if (m_pGlossMapVariable)
-			m_pGlossMapVariable->SetResource(pGlossTexture->GetSRV());
-	}
-	void Effect::SetNormalMap(Texture* pNormalTexture)
-	{
-		if (m_pNormalMapVariable)
-			m_pNormalMapVariable->SetResource(pNormalTexture->GetSRV());
 	}
 }
