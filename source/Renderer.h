@@ -25,11 +25,16 @@ namespace dae
 
 		void ToggleRotation() { 
 			m_DoRotation = !m_DoRotation; 
-		std::cout << "Rotation toggled: " << m_DoRotation << std::endl; }
+			std::wstring truthString{ m_DoRotation ? L"On" : L"Off" };
+		std::wcout << L"Rotation toggled: " << truthString << std::endl; }
 
 		void ToggleRenderFire() { 
 			m_RenderFire = !m_RenderFire; 
-		std::cout << "Fire toggled: " << m_RenderFire << std::endl; }
+			std::wstring truthString{ m_RenderFire ? L"On" : L"Off" };
+		std::wcout << L"FireFX toggled: " << truthString << std::endl; }
+
+		void ToggleNormalMap() {
+			m_pVehicleEffect->ToggleUseNormal(); }
 
 	private:
 		SDL_Window* m_pWindow{};
@@ -59,7 +64,7 @@ namespace dae
 
 		RenderingTechnique m_RenderingTechnique{ RenderingTechnique::Point };
 		int m_RenderingTechniqueInt{};
-		bool m_DoRotation{ true };
+		bool m_DoRotation{ false };
 		bool m_RenderFire{ true };
 		//DIRECTX
 		HRESULT InitializeDirectX();

@@ -12,9 +12,6 @@ namespace dae
         FireEffect(FireEffect&&) noexcept = delete;
         FireEffect& operator=(const FireEffect&) = delete;
         FireEffect& operator=(FireEffect&&) = delete;
-
-        //ID3DX11EffectTechnique* GetTechnique() override { return m_pDefaultTechnique; }
-        //void SetTechnique(const int techniqueNr) override { ; }
     };
 }
 

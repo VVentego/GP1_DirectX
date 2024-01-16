@@ -28,7 +28,7 @@ int main(int argc, char* args[])
 	const uint32_t height = 480;
 
 	SDL_Window* pWindow = SDL_CreateWindow(
-		"DirectX - ***Chai Leng Tan Lim - 2DAE13***",
+		"DirectX - ***Chai Leng Tan Lim - 2DAE09***",
 		SDL_WINDOWPOS_UNDEFINED,
 		SDL_WINDOWPOS_UNDEFINED,
 		width, height, 0);
@@ -58,11 +58,13 @@ int main(int argc, char* args[])
 			case SDL_KEYUP:
 				//Test for a key
 				//if (e.key.keysym.scancode == SDL_SCANCODE_X)
-				if (e.key.keysym.scancode == SDL_SCANCODE_F2)
-					pRenderer->CycleRenderingMode();
 				if (e.key.keysym.scancode == SDL_SCANCODE_F4)
+					pRenderer->CycleRenderingMode();
+				if (e.key.keysym.scancode == SDL_SCANCODE_F5)
 					pRenderer->ToggleRotation();
-				if (e.key.keysym.scancode == SDL_SCANCODE_F3)
+				if (e.key.keysym.scancode == SDL_SCANCODE_F6)
+					pRenderer->ToggleNormalMap();
+				if (e.key.keysym.scancode == SDL_SCANCODE_F7)
 					pRenderer->ToggleRenderFire();
 				break;
 			default: ;

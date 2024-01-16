@@ -22,7 +22,6 @@
 // Framework Headers
 #include "Timer.h"
 #include "Math.h"
-#include "DataTypes.h"
 #include "FireEffect.h"
 #include "VehicleEffect.h"
 #include "Texture.h"

@@ -15,11 +15,15 @@ namespace dae
 		m_pNormalMapVariable = m_pEffect->GetVariableByName("gNormalMap")->AsShaderResource();
 		if (!m_pNormalMapVariable->IsValid())
 			std::wcout << L"m_pNormalMapVariable not valid!" << std::endl;
+
+		m_pUseNormalVariable = m_pEffect->GetVariableByName("gUseNormal")->AsScalar();
+		if (!m_pUseNormalVariable->IsValid())
+			std::wcout << L"m_pUseNormalVariable not valid!" << std::endl;
 	}
 
 	VehicleEffect::~VehicleEffect()
 	{
-		Effect::~Effect();
+		m_pUseNormalVariable->Release();
 		m_pSpecularMapVariable->Release();
 		m_pGlossMapVariable->Release();
 		m_pNormalMapVariable->Release();

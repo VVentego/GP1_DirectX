@@ -46,8 +46,6 @@ namespace dae
 		hr = pDevice->CreateShaderResourceView(m_pResource, &SRVDesc, &m_pSRV);
 		if (FAILED(hr))
 			return;
-		
-		pDeviceContext->GenerateMips(m_pSRV);
 	}
 
 	Texture::~Texture()

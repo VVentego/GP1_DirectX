@@ -64,6 +64,7 @@ namespace dae
 
 		Matrix worldMatrix{};
 		Camera* m_pCamera{};
+		float m_TotalRotationAngle{};
 		const float* cameraMatrix[3]{ &m_pCamera->origin.x, &m_pCamera->origin.y, &m_pCamera->origin.z };
 	};
 }

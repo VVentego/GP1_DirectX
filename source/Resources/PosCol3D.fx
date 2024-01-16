@@ -7,6 +7,10 @@ Texture2D gNormalMap : NormalMap;
 float4x4 gWorldMatrix : WORLD;
 vector gCameraPosition : CAMERA;
 float3 gLightDirection = float3(.557f, -.557f, 557.f);
+float gLightIntensity = 7.f;
+float3 gAmbient = float3(.03f, .03f, .03f);
+
+bool gUseNormal = true;
 
 RasterizerState gRasterizerState
 {
@@ -118,7 +122,7 @@ float3 phong(VS_OUTPUT input, float3 viewDirection, SamplerState samState)
 {
     const float shininess = 25.f;
     
-    float3 reflectVector = reflect(normalize(gLightDirection), input.Normal);
+    float3 reflectVector = reflect(normalize(-gLightDirection), input.Normal);
     float cosA = dot(reflectVector, viewDirection);
     cosA = max(0.f, cosA);
     
@@ -142,7 +146,8 @@ float4 PSP(VS_OUTPUT input) : SV_TARGET
     float3 invViewDirection = normalize(gCameraPosition.xyz - input.WorldPosition.xyz);
     float diffuseReflectance = 7.f;
     
-    input.Normal = normalMap(input, samPoint).xyz;
+    if(gUseNormal == true)
+        input.Normal = normalMap(input, samPoint).xyz;
     
     float3 phongResult = phong(input, invViewDirection, samPoint);
     
@@ -154,7 +159,12 @@ float4 PSP(VS_OUTPUT input) : SV_TARGET
     
     float4 result = float4(lambertResult, 1.f) + float4(phongResult, 0.f);
     
-    return result * lambertCosLaw;
+    result *= lambertCosLaw;
+    result.xyz += gAmbient;
+    
+    result = saturate(result);
+    
+    return result;
 }
 
 float4 PSL(VS_OUTPUT input) : SV_TARGET
@@ -162,6 +172,7 @@ float4 PSL(VS_OUTPUT input) : SV_TARGET
     float3 invViewDirection = normalize(gCameraPosition.xyz - input.WorldPosition.xyz);
     float diffuseReflectance = 7.f;
     
+    if (gUseNormal == true)
     input.Normal = normalMap(input, samLinear).xyz;
     
     float3 phongResult = phong(input, invViewDirection, samLinear);
@@ -174,7 +185,12 @@ float4 PSL(VS_OUTPUT input) : SV_TARGET
     
     float4 result = float4(lambertResult, 1.f) + float4(phongResult, 0.f);
     
-    return result * lambertCosLaw;
+    result *= lambertCosLaw;
+    result.xyz += gAmbient;
+    
+    result = saturate(result);
+    
+    return result;
 }
 
 float4 PSA(VS_OUTPUT input) : SV_TARGET
@@ -182,6 +198,7 @@ float4 PSA(VS_OUTPUT input) : SV_TARGET
     float3 invViewDirection = normalize(gCameraPosition.xyz - input.WorldPosition.xyz);
     float diffuseReflectance = 7.f;
     
+    if (gUseNormal == true)
     input.Normal = normalMap(input, samAnisotropic).xyz;
     
     float3 phongResult = phong(input, invViewDirection, samAnisotropic);
@@ -194,7 +211,12 @@ float4 PSA(VS_OUTPUT input) : SV_TARGET
     
     float4 result = float4(lambertResult, 1.f) + float4(phongResult, 0.f);
     
-    return result * lambertCosLaw;
+    result *= lambertCosLaw;
+    result.xyz += gAmbient;
+    
+    result = saturate(result); 
+    
+    return result;
 }
 
 //--------------------------------------------------

@@ -100,7 +100,6 @@ xcopy "$(ProjectDir)Resources\" "$(OutDir)Resources\" /y /D</Command>
   <ItemGroup>
     <ClInclude Include="Camera.h" />
     <ClInclude Include="ColorRGB.h" />
-    <ClInclude Include="DataTypes.h" />
     <ClInclude Include="Effect.h" />
     <ClInclude Include="FireEffect.h" />
     <ClInclude Include="VehicleEffect.h" />

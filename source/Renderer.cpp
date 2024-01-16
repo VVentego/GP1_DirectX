@@ -21,7 +21,7 @@ namespace dae {
 		{
 			std::cout << "DirectX initialization failed!\n";
 		}
-		m_pCamera = std::make_unique<Camera>(Vector3{ 0,0,-50.f }, 45, static_cast<float>(m_Width) / m_Height);
+		m_pCamera = std::make_unique<Camera>(Vector3{ 0,0, -50.f }, 45, static_cast<float>(m_Width) / m_Height);
 
 		m_pVehicleTextures.diffuse_texture = Texture::LoadFromFile("resources/vehicle_diffuse.png", m_pDevice, m_pDeviceContext);
 		m_pVehicleTextures.specular_map = Texture::LoadFromFile("resources/vehicle_specular.png", m_pDevice, m_pDeviceContext);
@@ -93,13 +93,15 @@ namespace dae {
 
 		if(m_DoRotation)
 		{
-			const float yawAngle = (cos(pTimer->GetTotal()) + 1.f) / 2.f * PI_2;
-			Matrix rotationTransform = Matrix::CreateRotationY(yawAngle);
-			Matrix scaleTransform = Matrix::CreateScale({ 1.f, 1.f, 1.f });
-			Matrix translationTransform = Matrix::CreateTranslation({ 0.f, 0.f, 50.f });
-
-			for (auto m : m_pMeshes)
-				m->worldMatrix = { scaleTransform * rotationTransform * translationTransform };
+			for (auto mesh : m_pMeshes)
+			{
+				constexpr float yawAngle = 45.f * TO_RADIANS;
+				mesh->m_TotalRotationAngle += yawAngle * pTimer->GetElapsed();
+				const Matrix rotationTransform = Matrix::CreateRotationY(mesh->m_TotalRotationAngle);
+				const Matrix scaleTransform = Matrix::CreateScale({ 1.f, 1.f, 1.f });
+				const Matrix translationTransform = Matrix::CreateTranslation({ 0.f, 0.f, 0.f });
+				mesh->worldMatrix = { scaleTransform * rotationTransform * translationTransform };
+			}
 		}
 	}
 
@@ -109,7 +111,7 @@ namespace dae {
 		if (!m_IsInitialized)
 			return;
 
-		constexpr float colour[4] = { 0.f, 0.f, .3f, 1.f };
+		constexpr float colour[4] = { .39f, .59f, .93f, 1.f };
 		m_pDeviceContext->ClearRenderTargetView(m_pRenderTargetView, colour);
 		m_pDeviceContext->ClearDepthStencilView(m_pDepthStencilView, D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1.f, 0);
 
@@ -143,13 +145,13 @@ namespace dae {
 		switch (m_RenderingTechnique)
 		{
 		case RenderingTechnique::Point:
-			std::wcout << L"Rendering technique is now: Point Filtering" << std::endl;
+			std::wcout << L"Filtering technique is now: MIN_MAG_MIP_POINT" << std::endl;
 			break;
 		case RenderingTechnique::Linear:
-			std::wcout << L"Rendering technique is now: Linear Filtering" << std::endl;
+			std::wcout << L"Filtering technique is now: MIN_MAG_MIP_LINEAR" << std::endl;
 			break;
 		case RenderingTechnique::Anisotropic:
-			std::wcout << L"Rendering technique is now: Anisotropic Filtering" << std::endl;
+			std::wcout << L"Filtering technique is now: ANISOTROPIC" << std::endl;
 			break;
 		}
 	}
