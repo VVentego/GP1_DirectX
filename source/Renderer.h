@@ -21,17 +21,13 @@ namespace dae
 		void Update(const Timer* pTimer);
 		void Render() const;
 
-		void CycleRenderingMode();
+		void CycleFilterTechnique();
 
-		void ToggleRotation() { 
-			m_DoRotation = !m_DoRotation; 
-			std::wstring truthString{ m_DoRotation ? L"On" : L"Off" };
-		std::wcout << L"Rotation toggled: " << truthString << std::endl; }
+		void CycleRenderMode();
 
-		void ToggleRenderFire() { 
-			m_RenderFire = !m_RenderFire; 
-			std::wstring truthString{ m_RenderFire ? L"On" : L"Off" };
-		std::wcout << L"FireFX toggled: " << truthString << std::endl; }
+		void ToggleRotation();
+
+		void ToggleRenderFire();
 
 		void ToggleNormalMap() {
 			m_pVehicleEffect->ToggleUseNormal(); }
@@ -62,8 +58,10 @@ namespace dae
 		TextureStruct m_pVehicleTextures{};
 		TextureStruct m_pFireTextures{};
 
-		RenderingTechnique m_RenderingTechnique{ RenderingTechnique::Point };
-		int m_RenderingTechniqueInt{};
+		FilteringTechnique m_FilterTechnique{ FilteringTechnique::Point };
+		int m_FilteringTechniqueInt{};
+		RenderMode m_RenderMode{ RenderMode::Combined };
+		int m_RenderModeInt{};
 		bool m_DoRotation{ false };
 		bool m_RenderFire{ true };
 		//DIRECTX

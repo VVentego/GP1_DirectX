@@ -19,15 +19,32 @@ namespace dae
 		m_pUseNormalVariable = m_pEffect->GetVariableByName("gUseNormal")->AsScalar();
 		if (!m_pUseNormalVariable->IsValid())
 			std::wcout << L"m_pUseNormalVariable not valid!" << std::endl;
+
+		m_pRenderModeIntVariable = m_pEffect->GetVariableByName("gRenderModeId")->AsScalar();
+		if (!m_pRenderModeIntVariable->IsValid())
+			std::wcout << L"m_pRenderModeIntVariable not valid!" << std::endl;
 	}
 
 	VehicleEffect::~VehicleEffect()
 	{
+		m_pRenderModeIntVariable->Release();
 		m_pUseNormalVariable->Release();
 		m_pSpecularMapVariable->Release();
 		m_pGlossMapVariable->Release();
 		m_pNormalMapVariable->Release();
 	}
 
+	void VehicleEffect::ToggleUseNormal() 
+	{
+		m_UseNormal = !m_UseNormal;
+		m_pUseNormalVariable->AsScalar()->SetBool(m_UseNormal);
+		const std::wstring truthString{ m_UseNormal ? L"On" : L"Off" };
 
+		std::wcout << L"Normal map toggled: " << truthString << std::endl;
+	}
+
+	void VehicleEffect::SetRenderMode(int modeId)
+	{
+		m_pRenderModeIntVariable->SetInt(modeId);
+	}
 }

@@ -33,8 +33,9 @@ namespace dae
 
 		float totalPitch{};
 		float totalYaw{};
-		const float rotationStepSize{ .02f };
-		const float movementStepSize{ .01f };
+		const float rotationStepSize{ .01f };
+		const float movementStepSize{ .005f };
+		const float boostedStepSize{ movementStepSize * 2.f };
 
 		Matrix invViewMatrix{};
 		Matrix viewMatrix{};
@@ -91,19 +92,23 @@ namespace dae
 
 			if (pKeyboardState[SDL_SCANCODE_A] or pKeyboardState[SDL_SCANCODE_LEFT])
 			{
-				origin -= right * (deltaTime + movementStepSize);
+				pKeyboardState[SDL_SCANCODE_LSHIFT] ? origin -= right * (deltaTime + boostedStepSize) : 
+					origin -= right * (deltaTime + movementStepSize);
 			}
 			if (pKeyboardState[SDL_SCANCODE_D] or pKeyboardState[SDL_SCANCODE_RIGHT])
 			{
-				origin += right * (deltaTime + movementStepSize);
+				pKeyboardState[SDL_SCANCODE_LSHIFT] ? origin += right * (deltaTime + boostedStepSize) :
+					origin += right * (deltaTime + movementStepSize);
 			}
 			if (pKeyboardState[SDL_SCANCODE_W] or pKeyboardState[SDL_SCANCODE_UP])
 			{
-				origin += forward * (deltaTime + movementStepSize);
+				pKeyboardState[SDL_SCANCODE_LSHIFT] ? origin += forward * (deltaTime + boostedStepSize) :
+					origin += forward * (deltaTime + movementStepSize);
 			}
 			if (pKeyboardState[SDL_SCANCODE_S] or pKeyboardState[SDL_SCANCODE_DOWN])
 			{
-				origin -= forward * (deltaTime + movementStepSize);
+				pKeyboardState[SDL_SCANCODE_LSHIFT] ? origin -= forward * (deltaTime + boostedStepSize) :
+					origin -= forward * (deltaTime + movementStepSize);
 			}
 
 			//Mouse Input
@@ -113,6 +118,9 @@ namespace dae
 			{
 				if (mouseX > 0) totalYaw += rotationStepSize;
 				if (mouseX < 0)	totalYaw -= rotationStepSize;
+
+				if(mouseY > 0) origin += forward * (deltaTime + movementStepSize * 2);
+				if(mouseY < 0) origin -= forward * (deltaTime + movementStepSize * 2);
 			}
 			if (mouseState == SDL_BUTTON(3))
 			{

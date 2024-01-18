@@ -59,13 +59,15 @@ int main(int argc, char* args[])
 				//Test for a key
 				//if (e.key.keysym.scancode == SDL_SCANCODE_X)
 				if (e.key.keysym.scancode == SDL_SCANCODE_F4)
-					pRenderer->CycleRenderingMode();
+					pRenderer->CycleFilterTechnique();
 				if (e.key.keysym.scancode == SDL_SCANCODE_F5)
 					pRenderer->ToggleRotation();
 				if (e.key.keysym.scancode == SDL_SCANCODE_F6)
 					pRenderer->ToggleNormalMap();
 				if (e.key.keysym.scancode == SDL_SCANCODE_F7)
 					pRenderer->ToggleRenderFire();
+				if (e.key.keysym.scancode == SDL_SCANCODE_F8)
+					pRenderer->CycleRenderMode();
 				break;
 			default: ;
 			}

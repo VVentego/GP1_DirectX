@@ -150,8 +150,8 @@ void Mesh::Render(ID3D11DeviceContext* pDeviceContext)
 	}
 }
 
-void Mesh::SetTechnique(const RenderingTechnique& technique)
+void Mesh::SetTechnique(const FilteringTechnique& technique)
 {
-	renderingTechnique = technique;
-	m_pEffect->SetTechnique(static_cast<int>(renderingTechnique));
+	filteringTechnique = technique;
+	m_pEffect->SetTechnique(static_cast<int>(filteringTechnique));
 }

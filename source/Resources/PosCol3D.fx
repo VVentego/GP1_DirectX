@@ -9,6 +9,7 @@ vector gCameraPosition : CAMERA;
 float3 gLightDirection = float3(.557f, -.557f, 557.f);
 float gLightIntensity = 7.f;
 float3 gAmbient = float3(.03f, .03f, .03f);
+int gRenderModeId = 0;
 
 bool gUseNormal = true;
 
@@ -122,7 +123,7 @@ float3 phong(VS_OUTPUT input, float3 viewDirection, SamplerState samState)
 {
     const float shininess = 25.f;
     
-    float3 reflectVector = reflect(normalize(-gLightDirection), input.Normal);
+    float3 reflectVector = reflect(normalize(gLightDirection), input.Normal);
     float cosA = dot(reflectVector, viewDirection);
     cosA = max(0.f, cosA);
     
@@ -157,14 +158,48 @@ float4 PSP(VS_OUTPUT input) : SV_TARGET
 
     lambertCosLaw = saturate(lambertCosLaw);
     
-    float4 result = float4(lambertResult, 1.f) + float4(phongResult, 0.f);
-    
-    result *= lambertCosLaw;
-    result.xyz += gAmbient;
-    
-    result = saturate(result);
-    
-    return result;
+    switch (gRenderModeId)
+    {
+        //Combined render mode
+        default:
+        case 0:
+            float4 result = float4(lambertResult, 1.f) + float4(phongResult, 0.f);
+            
+            result *= lambertCosLaw;
+            result.xyz += gAmbient;
+            
+            result = saturate(result);
+            
+            return result;
+            break;
+        //Lambert render mode
+        case 1:
+            float4 result1 = float4(lambertResult, 1.f);
+            result1 *= lambertCosLaw;
+            result1.xyz += gAmbient;
+        
+            result1 = saturate(result1);
+        
+            return result1 * lambertCosLaw;
+            break;
+        //Phong render mode
+        case 2:
+            float4 result2 = float4(phongResult, 1.f);
+            result2 *= lambertCosLaw;
+            result2.xyz += gAmbient;
+        
+            result2 = saturate(result2);
+        
+            return result2;
+            break;
+        //LambertCosLaw render mode
+        case 3:
+            float4 result3 = float4(lambertCosLaw, lambertCosLaw, lambertCosLaw, 1.f);
+            result3 = saturate(result3);
+        
+            return result3;
+            break;
+    }
 }
 
 float4 PSL(VS_OUTPUT input) : SV_TARGET
@@ -183,14 +218,48 @@ float4 PSL(VS_OUTPUT input) : SV_TARGET
 
     lambertCosLaw = saturate(lambertCosLaw);
     
-    float4 result = float4(lambertResult, 1.f) + float4(phongResult, 0.f);
-    
-    result *= lambertCosLaw;
-    result.xyz += gAmbient;
-    
-    result = saturate(result);
-    
-    return result;
+    switch (gRenderModeId)
+    {
+        //Combined render mode
+        default:
+        case 0:
+            float4 result = float4(lambertResult, 1.f) + float4(phongResult, 0.f);
+            
+            result *= lambertCosLaw;
+            result.xyz += gAmbient;
+            
+            result = saturate(result);
+            
+            return result;
+            break;
+        //Lambert render mode
+        case 1:
+            float4 result1 = float4(lambertResult, 1.f);
+            result1 *= lambertCosLaw;
+            result1.xyz += gAmbient;
+        
+            result1 = saturate(result1);
+        
+            return result1 * lambertCosLaw;
+            break;
+        //Phong render mode
+        case 2:
+            float4 result2 = float4(phongResult, 1.f);
+            result2 *= lambertCosLaw;
+            result2.xyz += gAmbient;
+        
+            result2 = saturate(result2);
+        
+            return result2;
+            break;
+        //LambertCosLaw render mode
+        case 3:
+            float4 result3 = float4(lambertCosLaw, lambertCosLaw, lambertCosLaw, 1.f);
+            result3 = saturate(result3);
+        
+            return result3;
+            break;
+    }
 }
 
 float4 PSA(VS_OUTPUT input) : SV_TARGET
@@ -209,14 +278,48 @@ float4 PSA(VS_OUTPUT input) : SV_TARGET
 
     lambertCosLaw = saturate(lambertCosLaw);
     
-    float4 result = float4(lambertResult, 1.f) + float4(phongResult, 0.f);
-    
-    result *= lambertCosLaw;
-    result.xyz += gAmbient;
-    
-    result = saturate(result); 
-    
-    return result;
+    switch (gRenderModeId)
+    {
+        //Combined render mode
+        default:
+        case 0:
+            float4 result = float4(lambertResult, 1.f) + float4(phongResult, 0.f);
+            
+            result *= lambertCosLaw;
+            result.xyz += gAmbient;
+            
+            result = saturate(result);
+            
+            return result;
+            break;
+        //Lambert render mode
+        case 1:
+            float4 result1 = float4(lambertResult, 1.f);
+            result1 *= lambertCosLaw;
+            result1.xyz += gAmbient;
+        
+            result1 = saturate(result1);
+        
+            return result1 * lambertCosLaw;
+            break;
+        //Phong render mode
+        case 2:
+            float4 result2 = float4(phongResult, 1.f);
+            result2 *= lambertCosLaw;
+            result2.xyz += gAmbient;
+        
+            result2 = saturate(result2);
+        
+            return result2;
+            break;
+        //LambertCosLaw render mode
+        case 3:
+            float4 result3 = float4(lambertCosLaw, lambertCosLaw, lambertCosLaw, 1.f);
+            result3 = saturate(result3);
+        
+            return result3;
+            break;
+    }
 }
 
 //--------------------------------------------------

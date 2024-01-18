@@ -106,7 +106,7 @@ namespace dae
 
 	ID3DX11EffectTechnique* Effect::GetTechnique()
 	{
-		switch (m_currentTechnique)
+		switch (m_CurrentFilteringTechnique)
 		{
 		case 0:
 			return m_pDefaultTechnique;

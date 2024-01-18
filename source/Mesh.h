@@ -20,11 +20,19 @@ namespace dae
 		TriangleStrip
 	};
 
-	enum struct RenderingTechnique
+	enum struct FilteringTechnique
 	{
 		Point,
 		Linear,
 		Anisotropic
+	};
+
+	enum struct RenderMode
+	{
+		Combined,
+		Lambert,
+		Phong,
+		LambertCosLaw
 	};
 
 	struct TextureStruct
@@ -45,7 +53,8 @@ namespace dae
 		Mesh& operator=(Mesh&& mesh) noexcept { return *this = Mesh(mesh); }
 
 		void Render(ID3D11DeviceContext* pDeviceContext);
-		void SetTechnique(const RenderingTechnique& techniqueNr);
+		void SetTechnique(const FilteringTechnique& technique);
+		void SetRenderMode(const RenderMode& mode);
 
 		Effect* m_pEffect{};
 		ID3D11DeviceContext* m_pDeviceContext{};
@@ -58,7 +67,8 @@ namespace dae
 		std::vector<Vertex> vertices{};
 		std::vector<uint32_t> indices{};
 		PrimitiveTopology primitiveTopology{ PrimitiveTopology::TriangleStrip };
-		RenderingTechnique renderingTechnique{ RenderingTechnique::Point };
+		FilteringTechnique filteringTechnique{ FilteringTechnique::Point };
+		RenderMode renderMode{ RenderMode::Combined };
 
 		TextureStruct* m_pTextures{};
 

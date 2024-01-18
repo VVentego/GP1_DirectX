@@ -18,7 +18,7 @@ namespace dae
 
 		virtual ID3DX11Effect* GetEffect() { return m_pEffect; }
 		virtual ID3DX11EffectTechnique* GetTechnique();
-		virtual void SetTechnique(const int techniqueNr) { m_currentTechnique = techniqueNr; }
+		virtual void SetTechnique(const int techniqueNr) { m_CurrentFilteringTechnique = techniqueNr; }
 		virtual ID3D11InputLayout* GetInputLayout() { return m_pInputLayout; }
 
 		ID3DX11EffectMatrixVariable* m_pMatWorldViewProjVariable{};
@@ -39,8 +39,8 @@ namespace dae
 		ID3DX11EffectShaderResourceVariable* m_pSpecularMapVariable{};
 		ID3DX11EffectShaderResourceVariable* m_pGlossMapVariable{};
 		ID3DX11EffectShaderResourceVariable* m_pNormalMapVariable{};
-		ID3DX11EffectVariable* m_pUseNormalVariable{};
-		int m_currentTechnique{};
+		ID3DX11EffectScalarVariable* m_pUseNormalVariable{};
+		int m_CurrentFilteringTechnique{};
 	};
 }
 

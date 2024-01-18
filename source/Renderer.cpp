@@ -16,6 +16,7 @@ namespace dae {
 		{
 			m_IsInitialized = true;
 			std::cout << "DirectX is initialized and ready!\n";
+			std::cout << "Press F8 to change render modes.\n";
 		}
 		else
 		{
@@ -39,7 +40,6 @@ namespace dae {
 
 	Renderer::~Renderer()
 	{
-
 		if (m_pRenderTargetView) m_pRenderTargetView->Release();
 		if (m_pRenderTargetBuffer) m_pRenderTargetBuffer->Release();
 		if (m_pDepthStencilView) m_pDepthStencilView->Release();
@@ -124,36 +124,81 @@ namespace dae {
 		m_pSwapChain->Present(0, 0);
 	}
 
-	void Renderer::CycleRenderingMode()
+	void Renderer::CycleFilterTechnique()
 	{
 		for (Mesh* m : m_pMeshes)
 		{
-			if (static_cast<int>(m_RenderingTechnique) < 2)
+			if (static_cast<int>(m_FilterTechnique) < 2)
 			{
-				m_RenderingTechnique = static_cast<RenderingTechnique>(++m_RenderingTechniqueInt);
-				m->SetTechnique(m_RenderingTechnique);
+				m_FilterTechnique = static_cast<FilteringTechnique>(++m_FilteringTechniqueInt);
+				m->SetTechnique(m_FilterTechnique);
 
 			}
 			else
 			{
-				m_RenderingTechniqueInt = 0;
-				m_RenderingTechnique = static_cast<RenderingTechnique>(m_RenderingTechniqueInt);
-				m->SetTechnique(m_RenderingTechnique);
+				m_FilteringTechniqueInt = 0;
+				m_FilterTechnique = static_cast<FilteringTechnique>(m_FilteringTechniqueInt);
+				m->SetTechnique(m_FilterTechnique);
 			}
 		}
 
-		switch (m_RenderingTechnique)
+		switch (m_FilterTechnique)
 		{
-		case RenderingTechnique::Point:
+		case FilteringTechnique::Point:
 			std::wcout << L"Filtering technique is now: MIN_MAG_MIP_POINT" << std::endl;
 			break;
-		case RenderingTechnique::Linear:
+		case FilteringTechnique::Linear:
 			std::wcout << L"Filtering technique is now: MIN_MAG_MIP_LINEAR" << std::endl;
 			break;
-		case RenderingTechnique::Anisotropic:
+		case FilteringTechnique::Anisotropic:
 			std::wcout << L"Filtering technique is now: ANISOTROPIC" << std::endl;
 			break;
 		}
+	}
+
+	void Renderer::CycleRenderMode()
+	{
+		if (static_cast<int>(m_RenderMode) < 3)
+		{
+			m_RenderMode = static_cast<RenderMode>(++m_RenderModeInt);
+			m_pVehicleEffect->SetRenderMode(m_RenderModeInt);
+		}
+		else
+		{
+			m_RenderModeInt = 0;
+			m_RenderMode = static_cast<RenderMode>(m_RenderModeInt);
+			m_pVehicleEffect->SetRenderMode(m_RenderModeInt);
+		}
+
+		switch (m_RenderMode)
+		{
+		case RenderMode::Combined:
+			std::wcout << L"Render mode is now: Combined" << std::endl;
+			break;
+		case RenderMode::Lambert:
+			std::wcout << L"Render mode is now: Lambert" << std::endl;
+			break;
+		case RenderMode::Phong:
+			std::wcout << L"Render mode is now: Phong" << std::endl;
+			break;
+		case RenderMode::LambertCosLaw:
+			std::wcout << L"Render mode is now: Exposed Area" << std::endl;
+			break;
+		}
+	}
+
+	void Renderer::ToggleRotation() 
+	{
+		m_DoRotation = !m_DoRotation;
+		std::wstring truthString{ m_DoRotation ? L"On" : L"Off" };
+		std::wcout << L"Rotation toggled: " << truthString << std::endl;
+	}
+
+	void Renderer::ToggleRenderFire() 
+	{
+		m_RenderFire = !m_RenderFire;
+		std::wstring truthString{ m_RenderFire ? L"On" : L"Off" };
+		std::wcout << L"FireFX toggled: " << truthString << std::endl;
 	}
 
 	HRESULT Renderer::InitializeDirectX()
